@@ -479,6 +479,7 @@ Future<void> showPostpaidEntryDetailSheet(
   final usedBefore = parsePostpaidInt(entry['used_before']);
   final usedAfter = parsePostpaidInt(entry['used_after']);
 
+  final entryId = entry['id']?.toString().trim();
   final txId = entry['tx_id']?.toString().trim();
   final refTxId = entry['ref_tx_id']?.toString().trim();
   final orderId = entry['order_id']?.toString().trim();
@@ -557,7 +558,7 @@ Future<void> showPostpaidEntryDetailSheet(
 
       return SafeArea(
         top: false,
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -608,6 +609,8 @@ Future<void> showPostpaidEntryDetailSheet(
                     detailRow('Loại biến động', actionLabel),
                     if (formattedTime.isNotEmpty)
                       detailRow('Thời gian', formattedTime),
+                    if (entryId != null && entryId.isNotEmpty)
+                      detailRow('Mã biến động', entryId, copyable: true),
                     if (counterparty != null && counterparty.isNotEmpty)
                       detailRow('Đối tác', counterparty),
                     if (cycleMonth != null && cycleMonth.isNotEmpty)

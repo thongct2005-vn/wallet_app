@@ -2006,11 +2006,10 @@ class _PostpaidInfoSheetState extends State<_PostpaidInfoSheet> {
     final tiers = rawTiers is List
         ? rawTiers.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
         : const <Map<String, dynamic>>[];
-    final minLateFee = _toInt(feeRules['min_late_fee'] ?? config['min_late_fee']);
     final lateFeePercent = (feeRules['late_fee_percent'] ?? config['late_fee_percent'] ?? 0).toString();
     final String lateFeeDisplay = tiers.isNotEmpty
-        ? '${tiers.first['percent_text'] ?? tiers.first['percent']}% – ${tiers.last['percent_text'] ?? tiers.last['percent']}% (${tiers.length} bậc ngày)'
-        : '$lateFeePercent% (tối thiểu ${FormatUtils.formatDisplayNumber(minLateFee)}đ)';
+        ? '${tiers.first['percent_text'] ?? tiers.first['percent']}% - ${tiers.last['percent_text'] ?? tiers.last['percent']}%'
+        : '$lateFeePercent%';
     final activationFee = _toInt(feeRules['activation_fee']);
     final qrPaymentFee = _toInt(feeRules['qr_payment_fee']);
     final repaymentFee = _toInt(feeRules['repayment_fee']);
@@ -2083,7 +2082,7 @@ class _PostpaidInfoSheetState extends State<_PostpaidInfoSheet> {
             'Phí thanh toán QR bằng Ví trả sau: ${formatFee(qrPaymentFee)}',
             'Phí thanh toán dư nợ: ${formatFee(repaymentFee)}',
             for (final tier in tiers)
-              'Phí trễ hạn bậc ${tier['tier']} (${tier['label']}): ${tier['percent_text'] ?? tier['percent']}% tổng dư nợ kỳ sao kê',
+              'Phí trễ hạn (${tier['label']}): ${tier['percent_text'] ?? tier['percent']}% tổng dư nợ kỳ sao kê',
             if ((feeRules['summary'] ?? '').toString().isNotEmpty)
               feeRules['summary'].toString(),
           ],
