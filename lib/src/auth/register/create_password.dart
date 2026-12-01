@@ -3,8 +3,7 @@ import 'package:app/src/auth/register/otp_screen.dart';
 import 'package:app/src/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_plus/iconsax_plus.dart';
 
 class CreatePasswordScreen extends StatefulWidget {
   final String? phoneNumber;
@@ -171,7 +170,9 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
         children: [
           const SizedBox(height: 6),
           const AuthHeroBanner(
-            icon: Iconsax.security,
+            icon: IconsaxPlusBold.shield_security,
+            badgeIcon: IconsaxPlusBold.lock_1,
+            badgeIconColor: kAuthPinkDark,
             badgeText: 'Bước 2/3 • Thiết lập bảo mật',
             title: 'Tạo mật khẩu đăng nhập',
             subtitle:
@@ -189,7 +190,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Mật khẩu mới (6 số)', style: kAuthSectionLabelStyle),
+                      Text('Mật khẩu mới', style: kAuthSectionLabelStyle),
                       const SizedBox(height: 8),
                       ValueListenableBuilder<bool>(
                         valueListenable: _isHidePasswordNotifier,
@@ -198,7 +199,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                             controller: _passwordController,
                             focusNode: _focusPassword,
                             hintText: 'Nhập mật khẩu 6 số',
-                            leadingIcon: Icons.lock_outline_rounded,
+                            leadingIcon: IconsaxPlusLinear.lock_1,
                             obscureText: isHidden,
                             onToggleObscure: () {
                               _isHidePasswordNotifier.value = !isHidden;
@@ -230,7 +231,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                             controller: _passwordConfirmController,
                             focusNode: _focusConfirm,
                             hintText: 'Nhập lại mật khẩu 6 số',
-                            leadingIcon: Icons.lock_reset_rounded,
+                            leadingIcon: IconsaxPlusLinear.key,
                             obscureText: isHidden,
                             onToggleObscure: () {
                               _isHideConfirmNotifier.value = !isHidden;
@@ -252,24 +253,10 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                         AuthErrorBanner(message: err),
                       ],
                       const SizedBox(height: 14),
-                      Row(
-                        children: [
-                          const Icon(
-                            Iconsax.shield_tick,
-                            size: 16,
-                            color: kAuthSuccess,
-                          ),
-                          const SizedBox(width: 7),
-                          Expanded(
-                            child: Text(
-                              'Không đặt mật khẩu trùng ngày sinh hoặc dãy số dễ đoán.',
-                              style: GoogleFonts.roboto(
-                                fontSize: 12.5,
-                                color: kAuthMuted,
-                              ),
-                            ),
-                          ),
-                        ],
+                      const AuthInfoNote(
+                        icon: IconsaxPlusBold.shield_tick,
+                        text:
+                            'Không đặt mật khẩu trùng ngày sinh hoặc dãy số dễ đoán.',
                       ),
                     ],
                   );

@@ -5,8 +5,7 @@ import 'package:app/src/auth/auth_ui.dart';
 import 'package:app/src/auth/register/register_email.dart';
 import 'package:app/src/services/auth_service.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_plus/iconsax_plus.dart';
 import 'login_password_screen.dart';
 
 class LoginPhoneScreen extends StatefulWidget {
@@ -183,7 +182,8 @@ class _LoginPhoneScreenState extends State<LoginPhoneScreen> {
           children: [
             const SizedBox(height: 8),
             const AuthHeroBanner(
-              icon: Iconsax.wallet_3,
+              icon: IconsaxPlusBold.wallet_3,
+              badgeIcon: IconsaxPlusBold.shield_tick,
               badgeText: 'Ví điện tử LumaPay',
               title: 'Bắt đầu với số điện thoại',
               subtitle:
@@ -220,24 +220,10 @@ class _LoginPhoneScreenState extends State<LoginPhoneScreen> {
                       },
                     ),
                     const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        const Icon(
-                          Iconsax.shield_tick,
-                          size: 16,
-                          color: kAuthSuccess,
-                        ),
-                        const SizedBox(width: 7),
-                        Expanded(
-                          child: Text(
-                            'Kết nối được bảo vệ bằng xác thực hai lớp an toàn.',
-                            style: GoogleFonts.roboto(
-                              fontSize: 12.5,
-                              color: kAuthMuted,
-                            ),
-                          ),
-                        ),
-                      ],
+                    const AuthInfoNote(
+                      icon: IconsaxPlusBold.shield_tick,
+                      text:
+                          'Kết nối được bảo vệ bằng xác thực hai lớp an toàn.',
                     ),
                   ],
                 ),

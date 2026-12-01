@@ -1,10 +1,10 @@
+import 'package:app/core/theme/app_theme.dart';
 import 'package:app/src/auth/auth_ui.dart';
 import 'package:app/src/auth/login/login_phone_screen.dart';
 import 'package:app/src/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_plus/iconsax_plus.dart';
 
 /// Màn hình bắt buộc đổi mật khẩu trong lần đăng nhập đầu tiên.
 class FirstLoginChangePasswordScreen extends StatefulWidget {
@@ -197,7 +197,8 @@ class _FirstLoginChangePasswordScreenState
           children: [
             const SizedBox(height: 6),
             AuthHeroBanner(
-              icon: Iconsax.shield_tick,
+              icon: IconsaxPlusBold.key,
+              badgeIcon: IconsaxPlusBold.shield_tick,
               badgeText: badgeText,
               title: 'Thiết lập mật khẩu mới',
               subtitle:
@@ -228,7 +229,7 @@ class _FirstLoginChangePasswordScreenState
                                   controller: _newController,
                                   focusNode: _newFocusNode,
                                   hintText: 'Nhập mật khẩu mới (6 số)',
-                                  leadingIcon: Icons.lock_outline_rounded,
+                                  leadingIcon: IconsaxPlusLinear.lock_1,
                                   obscureText: isHidden,
                                   onToggleObscure: () {
                                     _isHideNewNotifier.value = !isHidden;
@@ -263,7 +264,7 @@ class _FirstLoginChangePasswordScreenState
                                   controller: _confirmController,
                                   focusNode: _confirmFocusNode,
                                   hintText: 'Nhập lại mật khẩu mới (6 số)',
-                                  leadingIcon: Icons.lock_reset_rounded,
+                                  leadingIcon: IconsaxPlusLinear.key,
                                   obscureText: isHidden,
                                   onToggleObscure: () {
                                     _isHideConfirmNotifier.value = !isHidden;
@@ -300,33 +301,15 @@ class _FirstLoginChangePasswordScreenState
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
-                color: kAuthPinkSoft.withValues(alpha: 0.45),
+                color: AppColors.primaryTint,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: kAuthPink.withValues(alpha: 0.18)),
               ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 1),
-                    child: Icon(
-                      Icons.info_outline_rounded,
-                      size: 17,
-                      color: kAuthPinkDark,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Mật khẩu mới gồm đúng 6 chữ số và không được trùng mật khẩu tạm thời đã được cấp. Sau khi đổi xong, bạn sẽ đăng nhập lại bằng mật khẩu mới.',
-                      style: GoogleFonts.roboto(
-                        fontSize: 12.5,
-                        height: 1.45,
-                        color: kAuthText,
-                      ),
-                    ),
-                  ),
-                ],
+              child: const AuthInfoNote(
+                icon: IconsaxPlusBold.info_circle,
+                iconColor: kAuthPinkDark,
+                text:
+                    'Mật khẩu mới gồm đúng 6 chữ số và không được trùng mật khẩu tạm thời đã được cấp. Sau khi đổi xong, bạn sẽ đăng nhập lại bằng mật khẩu mới.',
               ),
             ),
           ],

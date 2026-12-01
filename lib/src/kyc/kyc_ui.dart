@@ -1,34 +1,26 @@
 import 'dart:io';
+import 'package:app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_plus/iconsax_plus.dart';
 
-// Bảng màu đồng bộ với hệ thống thiết kế Ví LumaPay (transfer_ui / topup_withdraw).
-const Color kKycPink = Color(0xFFEC407A);
-const Color kKycPinkDark = Color(0xFFD81B60);
-const Color kKycPinkLight = Color(0xFFF48FB1);
-const Color kKycPinkSoft = Color(0xFFFCE4EC);
-const Color kKycBg = Color(0xFFFAF6F8);
-const Color kKycText = Color(0xFF1F1B24);
-const Color kKycMuted = Color(0xFF8A8590);
-const Color kKycSuccess = Color(0xFF2E9E5B);
+// Bảng màu đồng bộ từ AppColors của Ví LumaPay.
+const Color kKycPink = AppColors.primary;
+const Color kKycPinkDark = AppColors.primaryDark;
+const Color kKycPinkLight = AppColors.primaryLight;
+const Color kKycPinkSoft = AppColors.primarySoft;
+const Color kKycBg = AppColors.background;
+const Color kKycText = AppColors.textPrimary;
+const Color kKycMuted = AppColors.textMuted;
+const Color kKycSuccess = AppColors.success;
 const Color kKycSuccessBright = Color(0xFF34D399);
-const Color kKycError = Color(0xFFE53935);
+const Color kKycError = AppColors.error;
 const Color kKycDarkBg = Color(0xFF121016);
 const Color kKycDarkCard = Color(0xFF1D1924);
 
-/// Thẻ trắng bo góc kèm bóng hồng dịu cho các màn sáng (Guide / Result).
-BoxDecoration kycCardDeco({double radius = 22}) => BoxDecoration(
-  color: Colors.white,
-  borderRadius: BorderRadius.circular(radius),
-  boxShadow: [
-    BoxShadow(
-      color: kKycPink.withValues(alpha: 0.08),
-      blurRadius: 22,
-      offset: const Offset(0, 8),
-    ),
-  ],
-);
+/// Thẻ trắng bo góc, viền mảnh & bóng dịu cho các màn sáng (Guide / Result).
+BoxDecoration kycCardDeco({double radius = AppRadius.lg}) =>
+    AppDecorations.card(radius: radius);
 
 /// Dải nền chuyển sắc hồng dịu phía đầu màn hình sáng.
 class KycHeaderGradient extends StatelessWidget {
@@ -346,16 +338,16 @@ class KycCameraTopBar extends StatelessWidget {
   }
 }
 
-/// Khung quét thẻ CCCD/CMND có góc bo phát sáng và nhãn hướng dẫn trực quan.
+/// Khung quét thẻ CCCD/CMND có góc bo định vị và nhãn hướng dẫn gọn gàng.
 class KycIdScannerOverlay extends StatelessWidget {
-  final IconData badgeIcon;
+  final IconData? badgeIcon;
   final String badgeLabel;
   final String instruction;
   final String subInstruction;
 
   const KycIdScannerOverlay({
     super.key,
-    required this.badgeIcon,
+    this.badgeIcon,
     required this.badgeLabel,
     required this.instruction,
     required this.subInstruction,
@@ -411,11 +403,13 @@ class KycIdScannerOverlay extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(badgeIcon, size: 16, color: kKycPinkLight),
-                      const SizedBox(width: 7),
+                      if (badgeIcon != null) ...[
+                        Icon(badgeIcon, size: 15, color: kKycPinkLight),
+                        const SizedBox(width: 6),
+                      ],
                       Text(
                         badgeLabel,
-                        style: GoogleFonts.roboto(
+                        style: GoogleFonts.beVietnamPro(
                           color: Colors.white,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -436,7 +430,7 @@ class KycIdScannerOverlay extends StatelessWidget {
                   Text(
                     instruction,
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.roboto(
+                    style: GoogleFonts.beVietnamPro(
                       color: Colors.white,
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
@@ -446,30 +440,21 @@ class KycIdScannerOverlay extends StatelessWidget {
                   Text(
                     subInstruction,
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.roboto(
+                    style: GoogleFonts.beVietnamPro(
                       color: Colors.white.withValues(alpha: 0.72),
                       fontSize: 13,
-                      height: 1.35,
+                      height: 1.38,
                     ),
                   ),
-                  const SizedBox(height: 14),
-                  Wrap(
+                  const SizedBox(height: 12),
+                  const Wrap(
                     alignment: WrapAlignment.center,
                     spacing: 8,
                     runSpacing: 8,
-                    children: const [
-                      _KycCameraTipChip(
-                        icon: Icons.wb_sunny_outlined,
-                        label: 'Đủ sáng',
-                      ),
-                      _KycCameraTipChip(
-                        icon: Icons.flare_rounded,
-                        label: 'Không chói',
-                      ),
-                      _KycCameraTipChip(
-                        icon: Icons.crop_free_rounded,
-                        label: 'Rõ 4 góc',
-                      ),
+                    children: [
+                      _KycCameraTipChip(label: 'Đủ sáng'),
+                      _KycCameraTipChip(label: 'Không chói'),
+                      _KycCameraTipChip(label: 'Rõ 4 góc'),
                     ],
                   ),
                 ],
@@ -483,10 +468,9 @@ class KycIdScannerOverlay extends StatelessWidget {
 }
 
 class _KycCameraTipChip extends StatelessWidget {
-  final IconData icon;
   final String label;
 
-  const _KycCameraTipChip({required this.icon, required this.label});
+  const _KycCameraTipChip({required this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -497,20 +481,13 @@ class _KycCameraTipChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(99),
         border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13, color: kKycPinkLight),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: GoogleFonts.roboto(
-              color: Colors.white.withValues(alpha: 0.88),
-              fontSize: 11.5,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
+      child: Text(
+        label,
+        style: GoogleFonts.beVietnamPro(
+          color: Colors.white.withValues(alpha: 0.88),
+          fontSize: 11.5,
+          fontWeight: FontWeight.w500,
+        ),
       ),
     );
   }
@@ -671,9 +648,9 @@ class KycShutterButton extends StatelessWidget {
                             ),
                           )
                         : const Icon(
-                            Icons.camera_alt_rounded,
+                            IconsaxPlusBold.camera,
                             color: Colors.white,
-                            size: 28,
+                            size: 27,
                           ),
                   ),
                 ),
@@ -777,24 +754,13 @@ class KycPhotoPreviewView extends StatelessWidget {
                                 color: kKycSuccessBright.withValues(alpha: 0.5),
                               ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Iconsax.tick_circle,
-                                  size: 15,
-                                  color: kKycSuccessBright,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  previewLabel,
-                                  style: GoogleFonts.roboto(
-                                    color: Colors.white,
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
+                            child: Text(
+                              previewLabel,
+                              style: GoogleFonts.beVietnamPro(
+                                color: Colors.white,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ),
@@ -812,38 +778,18 @@ class KycPhotoPreviewView extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: kKycDarkCard,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: kKycPinkLight.withValues(alpha: 0.22),
+                    color: Colors.white.withValues(alpha: 0.10),
                   ),
                 ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        color: kKycPink.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Icon(
-                        Iconsax.shield_tick,
-                        size: 18,
-                        color: kKycPinkLight,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        qualityHint,
-                        style: GoogleFonts.roboto(
-                          color: Colors.white.withValues(alpha: 0.85),
-                          fontSize: 13,
-                          height: 1.35,
-                        ),
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  qualityHint,
+                  style: GoogleFonts.beVietnamPro(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -865,24 +811,15 @@ class KycPhotoPreviewView extends StatelessWidget {
                               color: Colors.white.withValues(alpha: 0.22),
                             ),
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(
-                                Iconsax.refresh,
+                          child: Center(
+                            child: Text(
+                              'Chụp lại',
+                              style: GoogleFonts.beVietnamPro(
                                 color: Colors.white,
-                                size: 18,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
                               ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'Chụp lại',
-                                style: GoogleFonts.roboto(
-                                  color: Colors.white,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
                         ),
                       ),
@@ -894,7 +831,6 @@ class KycPhotoPreviewView extends StatelessWidget {
                     child: KycPrimaryButton(
                       height: 52,
                       label: confirmLabel,
-                      icon: Iconsax.tick_circle,
                       onTap: onConfirm,
                     ),
                   ),

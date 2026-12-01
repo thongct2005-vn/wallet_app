@@ -1,3 +1,4 @@
+import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/snackbar_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -27,7 +28,7 @@ class DialogUtils {
         title: title,
         message: message,
         actions: [
-          _FilledPinkButton(
+          _FilledBrandButton(
             text: closeText,
             onPressed: () {
               Navigator.of(context).pop();
@@ -55,7 +56,7 @@ class DialogUtils {
         message: message,
         actions: [
           Expanded(
-            child: _OutlinedPinkButton(
+            child: _OutlinedSecondaryButton(
               text: cancelText,
               onPressed: () {
                 Navigator.of(context).pop();
@@ -63,9 +64,9 @@ class DialogUtils {
               },
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
-            child: _FilledPinkButton(
+            child: _FilledBrandButton(
               text: confirmText,
               onPressed: () {
                 Navigator.of(context).pop();
@@ -97,20 +98,20 @@ class DialogUtils {
             message: message,
             actions: [
               Expanded(
-                child: _OutlinedPinkButton(
+                child: _OutlinedSecondaryButton(
                   text: cancelText,
                   onPressed: isLoading
-                      ? () {}
+                      ? null
                       : () => Navigator.of(context).pop(false),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Expanded(
-                child: _FilledPinkButton(
+                child: _FilledBrandButton(
                   text: confirmText,
                   isLoading: isLoading,
                   onPressed: isLoading
-                      ? () {}
+                      ? null
                       : () async {
                           setDialogState(() => isLoading = true);
                           final success = await onConfirm();
@@ -149,54 +150,52 @@ class _DialogShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.roboto(
-                color: Colors.black,
-                fontWeight: FontWeight.w700,
-                fontSize: 18,
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 360),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: AppTypography.appBarTitle,
               ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.roboto(
-                color: Colors.black.withValues(alpha: 0.7),
-                fontSize: 15,
-                height: 1.4,
+              const SizedBox(height: 10),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: AppTypography.body.copyWith(
+                  color: AppColors.textSecondary,
+                ),
               ),
-            ),
-            const SizedBox(height: 24),
-            Row(
-              mainAxisSize: actions.length == 1
-                  ? MainAxisSize.max
-                  : MainAxisSize.max,
-              children: actions.length == 1
-                  ? [Expanded(child: actions.first)]
-                  : actions,
-            ),
-          ],
+              const SizedBox(height: 22),
+              Row(
+                children: actions.length == 1
+                    ? [Expanded(child: actions.first)]
+                    : actions,
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _FilledPinkButton extends StatelessWidget {
+class _FilledBrandButton extends StatelessWidget {
   final String text;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final bool isLoading;
 
-  const _FilledPinkButton({
+  const _FilledBrandButton({
     required this.text,
     required this.onPressed,
     this.isLoading = false,
@@ -204,64 +203,74 @@ class _FilledPinkButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 46,
-      child: ElevatedButton(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: isLoading
-              ? Colors.black.withValues(alpha: 0.1)
-              : Colors.pink,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+    final active = !isLoading && onPressed != null;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: active ? onPressed : null,
+        borderRadius: BorderRadius.circular(14),
+        child: Ink(
+          height: 48,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            gradient: active ? AppColors.brandGradient : null,
+            color: active ? null : AppColors.surfaceDisabled,
+          ),
+          child: Center(
+            child: isLoading
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      color: AppColors.primary,
+                      strokeWidth: 2.4,
+                    ),
+                  )
+                : Text(
+                    text,
+                    style: GoogleFonts.beVietnamPro(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14.5,
+                      color: active ? Colors.white : AppColors.textDisabled,
+                    ),
+                  ),
           ),
         ),
-        child: isLoading
-            ? const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 2.5,
-                ),
-              )
-            : Text(
-                text,
-                style: GoogleFonts.roboto(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 15,
-                ),
-              ),
       ),
     );
   }
 }
 
-class _OutlinedPinkButton extends StatelessWidget {
+class _OutlinedSecondaryButton extends StatelessWidget {
   final String text;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
-  const _OutlinedPinkButton({required this.text, required this.onPressed});
+  const _OutlinedSecondaryButton({
+    required this.text,
+    required this.onPressed,
+  });
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 46,
+      height: 48,
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
-          backgroundColor: Colors.transparent,
-          foregroundColor: Colors.pink,
-          side: const BorderSide(color: Colors.pink, width: 1.4),
+          backgroundColor: AppColors.surfaceSubtle,
+          foregroundColor: AppColors.textPrimary,
+          disabledForegroundColor: AppColors.textDisabled,
+          side: const BorderSide(color: AppColors.border, width: 1.2),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
           ),
         ),
         child: Text(
           text,
-          style: GoogleFonts.roboto(fontWeight: FontWeight.w600, fontSize: 15),
+          style: GoogleFonts.beVietnamPro(
+            fontWeight: FontWeight.w600,
+            fontSize: 14.5,
+          ),
         ),
       ),
     );

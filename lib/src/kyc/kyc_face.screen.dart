@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'package:app/core/controller/user_controller.dart';
 import 'package:app/core/utils/snackbar_utils.dart';
+import 'package:app/core/widgets/app_icon_badge.dart';
 import 'package:app/src/auth/forgot/forgot_new_secret_screen.dart';
 import 'package:app/src/auth/forgot/forgot_type.dart';
 import 'package:app/src/auth/login/login_phone_screen.dart';
@@ -16,7 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_plus/iconsax_plus.dart';
 
 class KycFaceScreen extends StatefulWidget {
   final File frontIdImage;
@@ -444,7 +445,7 @@ class _KycFaceScreenState extends State<KycFaceScreen> {
             isUpdate: true,
           ),
         ),
-        (r) => false,
+        (r) => r.isFirst,
       );
     } catch (e) {
       if (!mounted) return;
@@ -513,18 +514,12 @@ class _KycFaceScreenState extends State<KycFaceScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 68,
-                height: 68,
-                decoration: const BoxDecoration(
-                  color: kKycPinkSoft,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Iconsax.scan_barcode,
-                  color: kKycPinkDark,
-                  size: 34,
-                ),
+              const AppIconBadge(
+                icon: IconsaxPlusBold.scan,
+                highlight: Color(0xFFF472B6),
+                accent: kKycPinkDark,
+                size: 68,
+                iconSize: 32,
               ),
               const SizedBox(height: 18),
               Text(
@@ -662,7 +657,9 @@ class _KycFaceScreenState extends State<KycFaceScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                _faceCentered ? Iconsax.tick_circle : Iconsax.scan,
+                _faceCentered
+                    ? IconsaxPlusBold.tick_circle
+                    : IconsaxPlusBold.scan,
                 size: 17,
                 color: accent,
               ),
@@ -751,23 +748,14 @@ class _KycFaceScreenState extends State<KycFaceScreen> {
           ),
         ),
         const SizedBox(height: 14),
-        Wrap(
+        const Wrap(
           alignment: WrapAlignment.center,
           spacing: 8,
           runSpacing: 8,
-          children: const [
-            _FaceHintChip(
-              icon: Icons.visibility_outlined,
-              label: 'Nhìn thẳng',
-            ),
-            _FaceHintChip(
-              icon: Icons.wb_sunny_outlined,
-              label: 'Đủ sáng',
-            ),
-            _FaceHintChip(
-              icon: Iconsax.user,
-              label: 'Không che mặt',
-            ),
+          children: [
+            _FaceHintChip(label: 'Nhìn thẳng'),
+            _FaceHintChip(label: 'Đủ sáng'),
+            _FaceHintChip(label: 'Không che mặt'),
           ],
         ),
       ],
@@ -807,10 +795,9 @@ class _KycFaceScreenState extends State<KycFaceScreen> {
 }
 
 class _FaceHintChip extends StatelessWidget {
-  final IconData icon;
   final String label;
 
-  const _FaceHintChip({required this.icon, required this.label});
+  const _FaceHintChip({required this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -821,20 +808,13 @@ class _FaceHintChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(99),
         border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13, color: kKycPinkLight),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: GoogleFonts.roboto(
-              color: Colors.white.withValues(alpha: 0.88),
-              fontSize: 11.5,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
+      child: Text(
+        label,
+        style: GoogleFonts.beVietnamPro(
+          color: Colors.white.withValues(alpha: 0.88),
+          fontSize: 11.5,
+          fontWeight: FontWeight.w500,
+        ),
       ),
     );
   }

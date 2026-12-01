@@ -1,9 +1,11 @@
+import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/snackbar_utils.dart';
+import 'package:app/core/widgets/app_icon_badge.dart';
 import 'package:app/src/auth/auth_ui.dart';
 import 'package:app/src/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_plus/iconsax_plus.dart';
 
 /// Hiện sau khi đăng nhập thành công để nhập mã đầu tiên và bật Google
 /// Authenticator. Trả về true nếu đã bật; "Để sau" thì giữ nguyên OTP email.
@@ -94,28 +96,18 @@ class _TotpConfirmDialogState extends State<_TotpConfirmDialog>
                     children: [
                       Row(
                         children: [
-                          Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: kAuthPinkSoft,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: const Icon(
-                              Iconsax.shield_tick,
-                              color: kAuthPinkDark,
-                              size: 21,
-                            ),
+                          const AppIconBadge(
+                            icon: IconsaxPlusBold.shield_tick,
+                            highlight: Color(0xFFF472B6),
+                            accent: kAuthPinkDark,
+                            size: 42,
+                            iconSize: 21,
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
                               'Hoàn tất liên kết',
-                              style: GoogleFonts.roboto(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                                color: kAuthText,
-                              ),
+                              style: AppTypography.appBarTitle,
                             ),
                           ),
                         ],
@@ -123,11 +115,7 @@ class _TotpConfirmDialogState extends State<_TotpConfirmDialog>
                       const SizedBox(height: 10),
                       Text(
                         'Nhập mã 6 số đang hiển thị trong Google Authenticator để bật đăng nhập bằng ứng dụng này.',
-                        style: GoogleFonts.roboto(
-                          fontSize: 13.8,
-                          height: 1.45,
-                          color: kAuthMuted,
-                        ),
+                        style: AppTypography.subtitle,
                       ),
                       const SizedBox(height: 18),
                       ValueListenableBuilder<String>(
@@ -172,7 +160,7 @@ class _TotpConfirmDialogState extends State<_TotpConfirmDialog>
                                           Navigator.pop(context, false);
                                         },
                                   style: OutlinedButton.styleFrom(
-                                    foregroundColor: kAuthMuted,
+                                    foregroundColor: AppColors.textSecondary,
                                     minimumSize: const Size.fromHeight(48),
                                     side: const BorderSide(color: kAuthBorder),
                                     shape: RoundedRectangleBorder(
@@ -181,8 +169,8 @@ class _TotpConfirmDialogState extends State<_TotpConfirmDialog>
                                   ),
                                   child: Text(
                                     'Để sau',
-                                    style: GoogleFonts.roboto(
-                                      fontSize: 14.5,
+                                    style: GoogleFonts.beVietnamPro(
+                                      fontSize: 14,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),

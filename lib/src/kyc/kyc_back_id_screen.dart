@@ -6,7 +6,6 @@ import 'package:app/src/kyc/kyc_ui.dart';
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:iconsax/iconsax.dart';
 
 class KycBackIdScreen extends StatefulWidget {
   final File frontIdImage;
@@ -128,7 +127,6 @@ class _KycBackIdScreenState extends State<KycBackIdScreen> {
               ),
             ),
             const KycIdScannerOverlay(
-              badgeIcon: Iconsax.card_send,
               badgeLabel: 'Mặt sau CCCD / CMND',
               instruction: 'Đặt mặt sau giấy tờ nằm gọn trong khung',
               subInstruction:

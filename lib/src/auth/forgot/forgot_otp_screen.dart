@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/dialog_utils.dart';
 import 'package:app/core/utils/snackbar_utils.dart';
 import 'package:app/src/auth/auth_ui.dart';
@@ -8,7 +9,7 @@ import 'package:app/src/kyc/kyc_guide_screen.dart';
 import 'package:app/src/services/forgot_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_plus/iconsax_plus.dart';
 
 const int _resendSeconds = 60;
 
@@ -198,7 +199,8 @@ class _ForgotOtpScreenState extends State<ForgotOtpScreen>
         children: [
           const SizedBox(height: 6),
           AuthHeroBanner(
-            icon: Iconsax.shield_tick,
+            icon: IconsaxPlusBold.password_check,
+            badgeIcon: IconsaxPlusBold.shield_tick,
             badgeText: 'Khôi phục ${widget.type.label}',
             title: 'Nhập mã xác thực OTP',
             subtitle:
@@ -269,7 +271,7 @@ class _ForgotOtpScreenState extends State<ForgotOtpScreen>
                             ),
                           ),
                           icon: Icon(
-                            Iconsax.refresh,
+                            IconsaxPlusLinear.refresh,
                             size: 16,
                             color: canResend ? kAuthPinkDark : kAuthMuted,
                           ),
@@ -277,9 +279,10 @@ class _ForgotOtpScreenState extends State<ForgotOtpScreen>
                             canResend
                                 ? 'Gửi lại mã OTP'
                                 : 'Gửi lại mã sau ${seconds}s',
-                            style: GoogleFonts.roboto(
+                            style: GoogleFonts.beVietnamPro(
                               fontWeight: FontWeight.w600,
-                              fontSize: 14,
+                              fontSize: 13.5,
+                              fontFeatures: AppTypography.tabularFigures,
                             ),
                           ),
                         );

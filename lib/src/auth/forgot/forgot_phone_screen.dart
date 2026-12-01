@@ -5,8 +5,7 @@ import 'package:app/src/auth/forgot/forgot_type.dart';
 import 'package:app/src/auth/login/login_phone_screen.dart';
 import 'package:app/src/services/forgot_service.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_plus/iconsax_plus.dart';
 
 class ForgotPhoneScreen extends StatefulWidget {
   final ForgotType type;
@@ -160,7 +159,9 @@ class _ForgotPhoneScreenState extends State<ForgotPhoneScreen> {
           children: [
             const SizedBox(height: 6),
             AuthHeroBanner(
-              icon: Iconsax.security,
+              icon: IconsaxPlusBold.security_safe,
+              badgeIcon: IconsaxPlusBold.key,
+              badgeIconColor: kAuthPinkDark,
               badgeText: 'Khôi phục tài khoản',
               title: 'Đặt lại ${widget.type.label}',
               subtitle:
@@ -201,29 +202,11 @@ class _ForgotPhoneScreenState extends State<ForgotPhoneScreen> {
                       },
                     ),
                     const SizedBox(height: 14),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Padding(
-                          padding: EdgeInsets.only(top: 1),
-                          child: Icon(
-                            Iconsax.shield_tick,
-                            size: 16,
-                            color: kAuthPink,
-                          ),
-                        ),
-                        const SizedBox(width: 7),
-                        Expanded(
-                          child: Text(
-                            'Quy trình khôi phục yêu cầu xác thực sinh trắc học eKYC nhằm bảo vệ an toàn số dư của bạn.',
-                            style: GoogleFonts.roboto(
-                              fontSize: 12.5,
-                              color: kAuthMuted,
-                              height: 1.4,
-                            ),
-                          ),
-                        ),
-                      ],
+                    const AuthInfoNote(
+                      icon: IconsaxPlusBold.shield_tick,
+                      iconColor: kAuthPink,
+                      text:
+                          'Quy trình khôi phục yêu cầu xác thực sinh trắc học eKYC nhằm bảo vệ an toàn số dư của bạn.',
                     ),
                   ],
                 ),

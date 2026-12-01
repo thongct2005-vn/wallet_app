@@ -1,3 +1,5 @@
+import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/widgets/app_icon_badge.dart';
 import 'package:app/src/transfer/transfer_ui.dart';
 import 'package:country_flags/country_flags.dart';
 import 'package:flutter/foundation.dart';
@@ -8,89 +10,32 @@ import 'package:google_fonts/google_fonts.dart';
 export 'package:app/src/transfer/transfer_ui.dart'
     show FreezeKeyboardMediaQuery, KeyboardTranslate, requestKeyboardFocus;
 
-// Bảng màu thống nhất cho toàn bộ luồng Xác thực (Auth) của Ví LumaPay.
-const Color kAuthPink = Color(0xFFEC407A);
-const Color kAuthPinkDark = Color(0xFFD81B60);
-const Color kAuthPinkLight = Color(0xFFF48FB1);
-const Color kAuthPinkSoft = Color(0xFFFCE4EC);
-const Color kAuthBg = Color(0xFFFAF6F8);
-const Color kAuthText = Color(0xFF1F1B24);
-const Color kAuthMuted = Color(0xFF8A8590);
-const Color kAuthSuccess = Color(0xFF2E9E5B);
-const Color kAuthError = Color(0xFFE53935);
-const Color kAuthBorder = Color(0xFFE6DFE4);
+// Alias token từ AppColors để giữ tương thích toàn bộ luồng Auth.
+const Color kAuthPink = AppColors.primary;
+const Color kAuthPinkDark = AppColors.primaryDark;
+const Color kAuthPinkLight = AppColors.primaryLight;
+const Color kAuthPinkSoft = AppColors.primarySoft;
+const Color kAuthBg = AppColors.background;
+const Color kAuthText = AppColors.textPrimary;
+const Color kAuthMuted = AppColors.textMuted;
+const Color kAuthSuccess = AppColors.success;
+const Color kAuthError = AppColors.error;
+const Color kAuthBorder = AppColors.border;
 
-// Cache sẵn toàn bộ TextStyle để tránh cấp phát lại GoogleFonts trong các frame trượt bàn phím.
-final TextStyle kAuthAppBarTitleStyle = GoogleFonts.roboto(
-  fontSize: 19,
-  fontWeight: FontWeight.w700,
-  color: kAuthText,
-);
+// Cache sẵn toàn bộ TextStyle từ AppTypography để tránh cấp phát lại trong các frame trượt bàn phím.
+final TextStyle kAuthAppBarTitleStyle = AppTypography.appBarTitle;
+final TextStyle kAuthHeadingStyle = AppTypography.heading;
+final TextStyle kAuthSubtitleStyle = AppTypography.subtitle;
+final TextStyle kAuthSectionLabelStyle = AppTypography.fieldLabel;
+final TextStyle kAuthInputTextStyle = AppTypography.input;
+final TextStyle kAuthInputHintStyle = AppTypography.inputHint;
+final TextStyle kAuthErrorStyle = AppTypography.error;
+final TextStyle kAuthBtnEnabledStyle = AppTypography.buttonPrimary;
+final TextStyle kAuthBtnDisabledStyle = AppTypography.buttonDisabled;
 
-final TextStyle kAuthHeadingStyle = GoogleFonts.roboto(
-  fontSize: 23,
-  fontWeight: FontWeight.w800,
-  color: kAuthText,
-  height: 1.25,
-);
-
-final TextStyle kAuthSubtitleStyle = GoogleFonts.roboto(
-  fontSize: 14.5,
-  fontWeight: FontWeight.w400,
-  color: kAuthMuted,
-  height: 1.45,
-);
-
-final TextStyle kAuthSectionLabelStyle = GoogleFonts.roboto(
-  fontSize: 13.5,
-  fontWeight: FontWeight.w600,
-  color: kAuthText,
-);
-
-final TextStyle kAuthInputTextStyle = GoogleFonts.roboto(
-  fontSize: 17,
-  fontWeight: FontWeight.w600,
-  color: kAuthText,
-);
-
-final TextStyle kAuthInputHintStyle = GoogleFonts.roboto(
-  fontSize: 16,
-  fontWeight: FontWeight.w400,
-  color: kAuthMuted.withValues(alpha: 0.75),
-);
-
-final TextStyle kAuthErrorStyle = GoogleFonts.roboto(
-  fontSize: 13,
-  fontWeight: FontWeight.w500,
-  color: kAuthError,
-  height: 1.35,
-);
-
-final TextStyle kAuthBtnEnabledStyle = GoogleFonts.roboto(
-  fontSize: 16.5,
-  fontWeight: FontWeight.w700,
-  color: Colors.white,
-  letterSpacing: 0.2,
-);
-
-final TextStyle kAuthBtnDisabledStyle = GoogleFonts.roboto(
-  fontSize: 16.5,
-  fontWeight: FontWeight.w700,
-  color: Colors.grey.withValues(alpha: 0.65),
-);
-
-/// Thẻ trắng bo góc, đổ bóng hồng dịu đồng bộ toàn bộ màn Auth.
-BoxDecoration authCardDeco({double radius = 22}) => BoxDecoration(
-  color: Colors.white,
-  borderRadius: BorderRadius.circular(radius),
-  boxShadow: [
-    BoxShadow(
-      color: kAuthPink.withValues(alpha: 0.08),
-      blurRadius: 22,
-      offset: const Offset(0, 8),
-    ),
-  ],
-);
+/// Thẻ trắng bo góc, viền mảnh & bóng dịu đồng bộ toàn bộ màn Auth.
+BoxDecoration authCardDeco({double radius = AppRadius.lg}) =>
+    AppDecorations.card(radius: radius);
 
 /// Dải nền chuyển sắc hồng phía trên cùng màn hình Auth.
 class AuthHeaderGradient extends StatelessWidget {
@@ -99,24 +44,21 @@ class AuthHeaderGradient extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 360,
+      height: 320,
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            kAuthPink.withValues(alpha: 0.24),
-            kAuthPinkLight.withValues(alpha: 0.08),
-            Colors.white.withValues(alpha: 0.0),
-          ],
+          colors: AppColors.headerWashColors,
+          stops: const [0.0, 0.48, 1.0],
         ),
       ),
     );
   }
 }
 
-/// Nút tròn quay lại trên AppBar của các màn Auth.
+/// Nút tròn quay lại trên AppBar của các màn Auth (đạt vùng chạm >= 44pt).
 class AuthCircleBackButton extends StatelessWidget {
   final VoidCallback onPressed;
   const AuthCircleBackButton({super.key, required this.onPressed});
@@ -124,31 +66,30 @@ class AuthCircleBackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 0, 8),
-      child: Container(
-        height: 40,
-        width: 40,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: kAuthPink.withValues(alpha: 0.14),
-              blurRadius: 14,
-              offset: const Offset(0, 4),
+      padding: const EdgeInsets.fromLTRB(16, 6, 0, 6),
+      child: Center(
+        child: Container(
+          height: 42,
+          width: 42,
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            shape: BoxShape.circle,
+            border: Border.all(color: AppColors.borderSubtle),
+            boxShadow: AppShadows.floatingControl,
+          ),
+          child: IconButton(
+            tooltip: 'Quay lại',
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+            onPressed: () {
+              FocusManager.instance.primaryFocus?.unfocus();
+              onPressed();
+            },
+            icon: const Icon(
+              Icons.arrow_back_ios_new_rounded,
+              size: 17,
+              color: kAuthText,
             ),
-          ],
-        ),
-        child: IconButton(
-          padding: EdgeInsets.zero,
-          onPressed: () {
-            FocusManager.instance.primaryFocus?.unfocus();
-            onPressed();
-          },
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 18,
-            color: kAuthText,
           ),
         ),
       ),
@@ -195,7 +136,7 @@ class AuthScaffold extends StatelessWidget {
             scrolledUnderElevation: 0,
             centerTitle: true,
             automaticallyImplyLeading: false,
-            leadingWidth: 56,
+            leadingWidth: 62,
             leading: onBack != null
                 ? AuthCircleBackButton(onPressed: onBack!)
                 : null,
@@ -272,9 +213,11 @@ class AuthScaffold extends StatelessWidget {
   }
 }
 
-/// Phần đầu trang (Icon huy hiệu + Nhãn bước + Tiêu đề + Mô tả).
+/// Phần đầu trang (Icon huy hiệu nhiều lớp + Nhãn bước + Tiêu đề + Mô tả).
 class AuthHeroBanner extends StatelessWidget {
   final IconData icon;
+  final IconData? badgeIcon;
+  final Color badgeIconColor;
   final String title;
   final String subtitle;
   final String? badgeText;
@@ -282,6 +225,8 @@ class AuthHeroBanner extends StatelessWidget {
   const AuthHeroBanner({
     super.key,
     required this.icon,
+    this.badgeIcon,
+    this.badgeIconColor = kAuthSuccess,
     required this.title,
     required this.subtitle,
     this.badgeText,
@@ -293,44 +238,27 @@ class AuthHeroBanner extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Container(
-            width: 72,
-            height: 72,
-            padding: const EdgeInsets.all(7),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: kAuthPink.withValues(alpha: 0.2),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFFF06292), kAuthPinkDark],
-                ),
-              ),
-              child: Icon(icon, color: Colors.white, size: 30),
-            ),
+          AppHeroIcon(
+            icon: icon,
+            badgeIcon: badgeIcon,
+            badgeColor: badgeIconColor,
+            size: 74,
+            iconSize: 30,
           ),
           if (badgeText != null) ...[
             const SizedBox(height: 12),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4.5),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               decoration: BoxDecoration(
-                color: kAuthPinkSoft,
-                borderRadius: BorderRadius.circular(99),
+                color: AppColors.primaryTint,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                border: Border.all(
+                  color: kAuthPink.withValues(alpha: 0.18),
+                ),
               ),
               child: Text(
                 badgeText!,
-                style: GoogleFonts.roboto(
+                style: GoogleFonts.beVietnamPro(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: kAuthPinkDark,
@@ -375,61 +303,54 @@ class AuthPrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool active = enabled && !loading && onTap != null;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: active ? onTap : null,
-        borderRadius: BorderRadius.circular(16),
-        child: Ink(
-          width: double.infinity,
-          height: 54,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            gradient: active
-                ? const LinearGradient(
-                    colors: [Color(0xFFF06292), kAuthPinkDark],
-                  )
-                : null,
-            color: active ? null : Colors.black.withValues(alpha: 0.09),
-            boxShadow: active
-                ? [
-                    BoxShadow(
-                      color: kAuthPink.withValues(alpha: 0.34),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
+    return Semantics(
+      button: true,
+      enabled: active,
+      label: label,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: active ? onTap : null,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: Ink(
+            width: double.infinity,
+            height: 54,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              gradient: active ? AppColors.brandGradient : null,
+              color: active ? null : AppColors.surfaceDisabled,
+              boxShadow: active ? AppShadows.brandButton : null,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (loading)
+                  const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2.3,
                     ),
-                  ]
-                : null,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (loading)
-                const SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 2.3,
+                  )
+                else ...[
+                  Text(
+                    label,
+                    style: active
+                        ? kAuthBtnEnabledStyle
+                        : kAuthBtnDisabledStyle,
                   ),
-                )
-              else ...[
-                Text(
-                  label,
-                  style: active ? kAuthBtnEnabledStyle : kAuthBtnDisabledStyle,
-                ),
-                if (icon != null) ...[
-                  const SizedBox(width: 8),
-                  Icon(
-                    icon,
-                    size: 18,
-                    color: active
-                        ? Colors.white
-                        : Colors.grey.withValues(alpha: 0.65),
-                  ),
+                  if (icon != null) ...[
+                    const SizedBox(width: 8),
+                    Icon(
+                      icon,
+                      size: 18,
+                      color: active ? Colors.white : AppColors.textDisabled,
+                    ),
+                  ],
                 ],
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -449,8 +370,8 @@ class AuthErrorBanner extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: kAuthError.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.errorBg,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         border: Border.all(color: kAuthError.withValues(alpha: 0.24)),
       ),
       child: Row(
@@ -472,6 +393,35 @@ class AuthErrorBanner extends StatelessWidget {
   }
 }
 
+/// Ghi chú bảo mật / hướng dẫn gọn nằm cuối thẻ Auth.
+class AuthInfoNote extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String text;
+
+  const AuthInfoNote({
+    super.key,
+    required this.icon,
+    required this.text,
+    this.iconColor = kAuthSuccess,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 1.5),
+          child: Icon(icon, size: 16, color: iconColor),
+        ),
+        const SizedBox(width: 8),
+        Expanded(child: Text(text, style: AppTypography.caption)),
+      ],
+    );
+  }
+}
+
 /// Lớp phủ chờ toàn màn hình (ví dụ khi đang tạo mã OTP).
 class AuthLoadingOverlay extends StatelessWidget {
   final String label;
@@ -480,21 +430,11 @@ class AuthLoadingOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: Colors.black.withValues(alpha: 0.35),
+      color: Colors.black.withValues(alpha: 0.4),
       child: Center(
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: kAuthPink.withValues(alpha: 0.2),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
+          decoration: AppDecorations.card(radius: AppRadius.lg),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -507,14 +447,7 @@ class AuthLoadingOverlay extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              Text(
-                label,
-                style: GoogleFonts.roboto(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: kAuthText,
-                ),
-              ),
+              Text(label, style: AppTypography.fieldLabel),
             ],
           ),
         ),
@@ -551,10 +484,11 @@ class _AuthPhoneFieldState extends State<AuthPhoneField> {
     FilteringTextInputFormatter.digitsOnly,
   ];
 
-  static final TextStyle _prefixStyle = GoogleFonts.roboto(
-    fontSize: 16,
+  static final TextStyle _prefixStyle = GoogleFonts.beVietnamPro(
+    fontSize: 15,
     fontWeight: FontWeight.w700,
     color: kAuthText,
+    fontFeatures: AppTypography.tabularFigures,
   );
 
   @override
@@ -597,14 +531,18 @@ class _AuthPhoneFieldState extends State<AuthPhoneField> {
         onTap: widget.readOnly
             ? null
             : () => requestKeyboardFocus(widget.focusNode),
-        child: Container(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          curve: Curves.easeOut,
           height: 56,
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
             color: widget.readOnly
-                ? const Color(0xFFF3EFF2)
-                : const Color(0xFFFCFAFB),
-            borderRadius: BorderRadius.circular(16),
+                ? AppColors.surfaceDisabled
+                : isFocused
+                ? AppColors.surface
+                : AppColors.surfaceSubtle,
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(
               color: borderColor,
               width: (widget.hasError || isFocused) ? 1.6 : 1.1,
@@ -752,12 +690,14 @@ class _AuthTextFieldState extends State<AuthTextField> {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => requestKeyboardFocus(widget.focusNode),
-        child: Container(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          curve: Curves.easeOut,
           height: 56,
-          padding: const EdgeInsets.only(left: 14, right: 6),
+          padding: const EdgeInsets.only(left: 14, right: 4),
           decoration: BoxDecoration(
-            color: const Color(0xFFFCFAFB),
-            borderRadius: BorderRadius.circular(16),
+            color: isFocused ? AppColors.surface : AppColors.surfaceSubtle,
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(
               color: borderColor,
               width: (widget.hasError || isFocused) ? 1.6 : 1.1,
@@ -809,7 +749,12 @@ class _AuthTextFieldState extends State<AuthTextField> {
               ),
               if (widget.onToggleObscure != null)
                 IconButton(
+                  tooltip: widget.obscureText ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
                   onPressed: widget.onToggleObscure,
+                  constraints: const BoxConstraints.tightFor(
+                    width: 44,
+                    height: 44,
+                  ),
                   splashRadius: 20,
                   icon: Icon(
                     widget.obscureText
@@ -820,7 +765,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
                   ),
                 )
               else
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
             ],
           ),
         ),
@@ -863,10 +808,11 @@ class _AuthOtpInputRowState extends State<AuthOtpInputRow> {
     height: 1,
   );
 
-  static final TextStyle _digitStyle = GoogleFonts.roboto(
-    fontSize: 22,
+  static final TextStyle _digitStyle = GoogleFonts.beVietnamPro(
+    fontSize: 21,
     fontWeight: FontWeight.w700,
     color: kAuthText,
+    fontFeatures: AppTypography.tabularFigures,
   );
 
   final GlobalKey<EditableTextState> _editableKey =
@@ -978,7 +924,8 @@ class _AuthOtpInputRowState extends State<AuthOtpInputRow> {
                     }
 
                     return Expanded(
-                      child: Container(
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 100),
                         height: 54,
                         margin: EdgeInsets.only(
                           left: index == 0 ? 0 : 4,
@@ -986,10 +933,10 @@ class _AuthOtpInputRowState extends State<AuthOtpInputRow> {
                         ),
                         decoration: BoxDecoration(
                           color: isCurrentCell
-                              ? Colors.white
+                              ? AppColors.surface
                               : hasChar
-                              ? kAuthPinkSoft.withValues(alpha: 0.25)
-                              : const Color(0xFFFCFAFB),
+                              ? AppColors.primaryTint
+                              : AppColors.surfaceSubtle,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: borderColor,
@@ -1000,7 +947,7 @@ class _AuthOtpInputRowState extends State<AuthOtpInputRow> {
                           boxShadow: isCurrentCell
                               ? [
                                   BoxShadow(
-                                    color: kAuthPink.withValues(alpha: 0.15),
+                                    color: kAuthPink.withValues(alpha: 0.14),
                                     blurRadius: 10,
                                     offset: const Offset(0, 3),
                                   ),

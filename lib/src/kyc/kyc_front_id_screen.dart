@@ -11,7 +11,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_plus/iconsax_plus.dart';
 
 class KycFrontIdScreen extends StatefulWidget {
   /// Khác null khi màn KYC được dùng cho luồng quên mật khẩu / quên PIN
@@ -82,7 +82,7 @@ class _KycFrontIdScreenState extends State<KycFrontIdScreen> {
                 ? KycCircleButton(
                     isDark: true,
                     tooltip: 'Đăng xuất',
-                    icon: Iconsax.logout,
+                    icon: IconsaxPlusLinear.logout,
                     onPressed: () => _showConfirmLogout(context),
                   )
                 : null,
@@ -140,7 +140,6 @@ class _KycFrontIdScreenState extends State<KycFrontIdScreen> {
               ),
             ),
             const KycIdScannerOverlay(
-              badgeIcon: Iconsax.card,
               badgeLabel: 'Mặt trước CCCD / CMND',
               instruction: 'Đặt mặt trước giấy tờ nằm gọn trong khung',
               subInstruction:

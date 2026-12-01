@@ -146,9 +146,9 @@ class _NetworkStatusCard extends StatelessWidget {
                     : 'Đã có kết nối internet',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.roboto(
+                style: GoogleFonts.beVietnamPro(
                   color: Colors.white,
-                  fontSize: 14,
+                  fontSize: 13.5,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -157,9 +157,9 @@ class _NetworkStatusCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Text(
                 '|',
-                style: GoogleFonts.roboto(
+                style: GoogleFonts.beVietnamPro(
                   color: Colors.white38,
-                  fontSize: 16,
+                  fontSize: 15,
                   fontWeight: FontWeight.w400,
                   height: 1.1,
                 ),
@@ -169,12 +169,12 @@ class _NetworkStatusCard extends StatelessWidget {
               onTap: isOffline ? onOpenSettings : onDismiss,
               borderRadius: BorderRadius.circular(8),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                 child: Text(
                   isOffline ? 'Cài đặt' : 'Đóng',
-                  style: GoogleFonts.roboto(
+                  style: GoogleFonts.beVietnamPro(
                     color: actionColor,
-                    fontSize: 14,
+                    fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

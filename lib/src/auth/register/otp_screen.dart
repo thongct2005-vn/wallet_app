@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:app/core/controller/user_controller.dart';
+import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/snackbar_utils.dart';
 import 'package:app/src/auth/login/first_login_change_password_screen.dart';
 import 'package:app/src/auth/auth_ui.dart';
@@ -18,7 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_plus/iconsax_plus.dart';
 
 const int _otpLength = 6;
 const int _resendSeconds = 60;
@@ -351,7 +352,8 @@ class _OtpScreenState extends State<OtpScreen> with SmoothAutoFocusMixin {
         children: [
           const SizedBox(height: 6),
           AuthHeroBanner(
-            icon: Iconsax.shield_tick,
+            icon: IconsaxPlusBold.password_check,
+            badgeIcon: IconsaxPlusBold.shield_tick,
             badgeText: isRegisterFlow
                 ? 'Bước 3/3 • Hoàn tất mở ví'
                 : (widget.isTotp ? 'Google Authenticator' : 'Bảo mật 2 lớp'),
@@ -398,10 +400,10 @@ class _OtpScreenState extends State<OtpScreen> with SmoothAutoFocusMixin {
                             width: double.infinity,
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              color: Colors.orange.withValues(alpha: 0.08),
+                              color: AppColors.warningBg,
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                color: Colors.orange.withValues(alpha: 0.35),
+                                color: AppColors.warning.withValues(alpha: 0.28),
                               ),
                             ),
                             child: Column(
@@ -409,19 +411,19 @@ class _OtpScreenState extends State<OtpScreen> with SmoothAutoFocusMixin {
                               children: [
                                 Text(
                                   'Xác minh bảo mật bổ sung',
-                                  style: GoogleFonts.roboto(
+                                  style: GoogleFonts.beVietnamPro(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w700,
-                                    color: const Color(0xFF8D4E00),
+                                    color: AppColors.warning,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   'Vui lòng nhập thêm 4 số cuối của CCCD đã đăng ký.',
-                                  style: GoogleFonts.roboto(
+                                  style: GoogleFonts.beVietnamPro(
                                     fontSize: 12.5,
-                                    color: const Color(0xFF8D4E00),
-                                    height: 1.35,
+                                    color: AppColors.warning,
+                                    height: 1.4,
                                   ),
                                 ),
                                 const SizedBox(height: 10),
@@ -429,7 +431,7 @@ class _OtpScreenState extends State<OtpScreen> with SmoothAutoFocusMixin {
                                   controller: _cccdController,
                                   focusNode: _cccdFocusNode,
                                   hintText: 'Nhập 4 số cuối CCCD',
-                                  leadingIcon: Iconsax.card,
+                                  leadingIcon: IconsaxPlusLinear.personalcard,
                                   hasError: msg.isNotEmpty,
                                   keyboardType:
                                       const TextInputType.numberWithOptions(
@@ -490,7 +492,7 @@ class _OtpScreenState extends State<OtpScreen> with SmoothAutoFocusMixin {
                               ),
                             ),
                             icon: Icon(
-                              Iconsax.refresh,
+                              IconsaxPlusLinear.refresh,
                               size: 16,
                               color: canResend ? kAuthPinkDark : kAuthMuted,
                             ),
@@ -498,9 +500,10 @@ class _OtpScreenState extends State<OtpScreen> with SmoothAutoFocusMixin {
                               canResend
                                   ? 'Gửi lại mã OTP'
                                   : 'Gửi lại mã sau ${seconds}s',
-                              style: GoogleFonts.roboto(
+                              style: GoogleFonts.beVietnamPro(
                                 fontWeight: FontWeight.w600,
-                                fontSize: 14,
+                                fontSize: 13.5,
+                                fontFeatures: AppTypography.tabularFigures,
                               ),
                             ),
                           );

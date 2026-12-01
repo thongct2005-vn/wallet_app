@@ -4,8 +4,7 @@ import 'package:app/src/auth/auth_ui.dart';
 import 'package:app/src/auth/register/create_password.dart';
 import 'package:app/src/services/auth_service.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_plus/iconsax_plus.dart';
 
 class RegisterEmailScreen extends StatefulWidget {
   final String? initialEmail;
@@ -153,7 +152,9 @@ class _RegisterEmailScreenState extends State<RegisterEmailScreen> {
         children: [
           const SizedBox(height: 6),
           const AuthHeroBanner(
-            icon: Icons.alternate_email_rounded,
+            icon: IconsaxPlusBold.sms,
+            badgeIcon: IconsaxPlusBold.verify,
+            badgeIconColor: kAuthPinkDark,
             badgeText: 'Bước 1/3 • Đăng ký tài khoản',
             title: 'Email liên kết của bạn',
             subtitle:
@@ -179,7 +180,7 @@ class _RegisterEmailScreenState extends State<RegisterEmailScreen> {
                             controller: _emailController,
                             focusNode: _focusNode,
                             hintText: 'me@gmail.com',
-                            leadingIcon: Icons.mail_outline_rounded,
+                            leadingIcon: IconsaxPlusLinear.sms,
                             keyboardType: TextInputType.emailAddress,
                             hasError: err.isNotEmpty,
                             onSubmitted: (_) => _onContinue(),
@@ -193,29 +194,11 @@ class _RegisterEmailScreenState extends State<RegisterEmailScreen> {
                     },
                   ),
                   const SizedBox(height: 14),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Padding(
-                        padding: EdgeInsets.only(top: 1),
-                        child: Icon(
-                          Iconsax.info_circle,
-                          size: 16,
-                          color: kAuthPink,
-                        ),
-                      ),
-                      const SizedBox(width: 7),
-                      Expanded(
-                        child: Text(
-                          'Hãy nhập email bạn đang sử dụng thường xuyên để nhận mã OTP ngay bước tiếp theo.',
-                          style: GoogleFonts.roboto(
-                            fontSize: 12.5,
-                            color: kAuthMuted,
-                            height: 1.4,
-                          ),
-                        ),
-                      ),
-                    ],
+                  const AuthInfoNote(
+                    icon: IconsaxPlusBold.info_circle,
+                    iconColor: kAuthPink,
+                    text:
+                        'Hãy nhập email bạn đang sử dụng thường xuyên để nhận mã OTP ngay bước tiếp theo.',
                   ),
                 ],
               ),

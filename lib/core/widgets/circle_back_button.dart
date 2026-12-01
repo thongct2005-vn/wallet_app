@@ -1,3 +1,4 @@
+import 'package:app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 class CircleBackButton extends StatelessWidget {
@@ -13,20 +14,20 @@ class CircleBackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 30,
-      width: 30,
+      height: 40,
+      width: 40,
       decoration: BoxDecoration(
-        border: Border.all(
-          width: 1,
-          color: Colors.white.withValues(alpha: 0.8),
-        ),
+        border: Border.all(color: AppColors.borderSubtle),
         shape: BoxShape.circle,
-        color: Colors.white.withValues(alpha: 0.8),
+        color: AppColors.surface.withValues(alpha: 0.94),
+        boxShadow: AppShadows.floatingControl,
       ),
       child: IconButton(
+        tooltip: 'Quay lại',
         onPressed: onPressed,
         padding: EdgeInsets.zero,
-        icon: Icon(icon, size: 20),
+        constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+        icon: Icon(icon, size: 17, color: AppColors.textPrimary),
       ),
     );
   }

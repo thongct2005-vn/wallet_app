@@ -1,3 +1,5 @@
+import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/widgets/app_icon_badge.dart';
 import 'package:app/src/auth/auth_ui.dart';
 import 'package:app/src/auth/forgot/forgot_phone_screen.dart';
 import 'package:app/src/auth/forgot/forgot_type.dart';
@@ -7,7 +9,7 @@ import 'package:app/src/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_plus/iconsax_plus.dart';
 
 class LoginPasswordScreen extends StatefulWidget {
   final String? phoneNumber;
@@ -197,31 +199,25 @@ class _LoginPasswordScreenState extends State<LoginPasswordScreen> {
           child: Ink(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: kAuthPinkSoft.withValues(alpha: 0.55),
+              color: AppColors.primaryTint,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: kAuthPink.withValues(alpha: 0.28)),
+              border: Border.all(color: kAuthPink.withValues(alpha: 0.24)),
             ),
             child: Row(
               children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(
-                    Icons.qr_code_2_rounded,
-                    color: kAuthPinkDark,
-                    size: 22,
-                  ),
+                const AppIconBadge(
+                  icon: IconsaxPlusBold.scan_barcode,
+                  highlight: Color(0xFFF472B6),
+                  accent: kAuthPinkDark,
+                  size: 38,
+                  iconSize: 20,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     text,
-                    style: GoogleFonts.roboto(
-                      fontSize: 13.5,
+                    style: GoogleFonts.beVietnamPro(
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: kAuthPinkDark,
                     ),
@@ -262,7 +258,9 @@ class _LoginPasswordScreenState extends State<LoginPasswordScreen> {
         children: [
           const SizedBox(height: 6),
           AuthHeroBanner(
-            icon: Iconsax.security,
+            icon: IconsaxPlusBold.lock_1,
+            badgeIcon: IconsaxPlusBold.key,
+            badgeIconColor: kAuthPinkDark,
             badgeText: phoneDisplay,
             title: 'Nhập mật khẩu của bạn',
             subtitle:
@@ -280,7 +278,8 @@ class _LoginPasswordScreenState extends State<LoginPasswordScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text('Mật khẩu đăng nhập', style: kAuthSectionLabelStyle),
-                      GestureDetector(
+                      InkWell(
+                        borderRadius: BorderRadius.circular(AppRadius.xs),
                         onTap: () {
                           FocusManager.instance.primaryFocus?.unfocus();
                           Navigator.push(
@@ -293,12 +292,18 @@ class _LoginPasswordScreenState extends State<LoginPasswordScreen> {
                             ),
                           );
                         },
-                        child: Text(
-                          'Quên mật khẩu?',
-                          style: GoogleFonts.roboto(
-                            fontSize: 13.5,
-                            color: kAuthPinkDark,
-                            fontWeight: FontWeight.w600,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 6,
+                          ),
+                          child: Text(
+                            'Quên mật khẩu?',
+                            style: GoogleFonts.beVietnamPro(
+                              fontSize: 13,
+                              color: kAuthPinkDark,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
@@ -318,7 +323,7 @@ class _LoginPasswordScreenState extends State<LoginPasswordScreen> {
                                 controller: _passwordController,
                                 focusNode: _focusNode,
                                 hintText: 'Nhập mật khẩu 6 số',
-                                leadingIcon: Icons.lock_outline_rounded,
+                                leadingIcon: IconsaxPlusLinear.lock_1,
                                 obscureText: isHidden,
                                 onToggleObscure: () {
                                   _isHidePasswordNotifier.value = !isHidden;
@@ -388,9 +393,9 @@ class _LoginPasswordScreenState extends State<LoginPasswordScreen> {
                             widget.isTotpEnabled
                                 ? 'Gửi OTP qua email thay cho Google Authenticator ở các lần đăng nhập sau'
                                 : 'Dùng mã Google Authenticator thay cho OTP qua email ở các lần đăng nhập sau',
-                            style: GoogleFonts.roboto(
-                              fontSize: 13.5,
-                              height: 1.4,
+                            style: GoogleFonts.beVietnamPro(
+                              fontSize: 13,
+                              height: 1.45,
                               color: kAuthText,
                               fontWeight: FontWeight.w500,
                             ),
@@ -405,11 +410,7 @@ class _LoginPasswordScreenState extends State<LoginPasswordScreen> {
                     padding: const EdgeInsets.fromLTRB(32, 6, 4, 0),
                     child: Text(
                       'Lần đăng nhập này bạn vẫn nhập mã Google Authenticator, từ lần sau sẽ nhận OTP qua email.',
-                      style: GoogleFonts.roboto(
-                        fontSize: 12.5,
-                        height: 1.4,
-                        color: kAuthMuted,
-                      ),
+                      style: AppTypography.caption,
                     ),
                   ),
                 if (_useTotp && !widget.isTotpEnabled)

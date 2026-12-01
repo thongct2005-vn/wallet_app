@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:app/core/controller/user_controller.dart';
+import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/format_utils.dart';
 import 'package:app/core/utils/route_transition_utils.dart';
 import 'package:app/core/utils/snackbar_utils.dart';
@@ -43,6 +44,7 @@ class _PostpaidScreenState extends State<PostpaidScreen> {
   bool _isSilentRefreshing = false;
   bool _isActivating = false;
   bool _isProcessingLifecycle = false;
+  bool _isHiddenBalance = false;
   bool _didScheduleInitialLoad = false;
   VoidCallback? _cancelDeferredLoad;
   Worker? _postpaidSocketWorker;
@@ -1150,18 +1152,26 @@ class _PostpaidScreenState extends State<PostpaidScreen> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(20, 16, 16, 18),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: isPastDue
-                    ? [const Color(0xFFEF5350), const Color(0xFFC62828)]
-                    : isFrozen
-                    ? [const Color(0xFF64748B), const Color(0xFF475569)]
-                    : [const Color(0xFFF06292), kTfPinkDark],
+              gradient: isPastDue
+                  ? const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFFEF5350), Color(0xFFC62828)],
+                    )
+                  : isFrozen
+                  ? const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF64748B), Color(0xFF475569)],
+                    )
+                  : AppColors.heroCardGradient,
+              borderRadius: BorderRadius.circular(AppRadius.xl),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.22),
+                width: 1,
               ),
-              borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
                   color:
@@ -1169,10 +1179,10 @@ class _PostpaidScreenState extends State<PostpaidScreen> {
                               ? Colors.red
                               : isFrozen
                               ? const Color(0xFF475569)
-                              : kTfPink)
-                          .withValues(alpha: 0.26),
-                  blurRadius: 18,
-                  offset: const Offset(0, 8),
+                              : AppColors.primaryDark)
+                          .withValues(alpha: 0.28),
+                  blurRadius: 22,
+                  offset: const Offset(0, 10),
                 ),
               ],
             ),
@@ -1180,24 +1190,53 @@ class _PostpaidScreenState extends State<PostpaidScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
                       'Hạn mức khả dụng',
-                      style: GoogleFonts.roboto(
+                      style: GoogleFonts.beVietnamPro(
                         fontSize: 13.5,
                         color: Colors.white.withValues(alpha: 0.9),
                         fontWeight: FontWeight.w500,
                       ),
                     ),
+                    const SizedBox(width: 6),
+                    Tooltip(
+                      message: _isHiddenBalance ? 'Hiện số dư' : 'Ẩn số dư',
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                        onTap: () {
+                          setState(() {
+                            _isHiddenBalance = !_isHiddenBalance;
+                          });
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.16),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            _isHiddenBalance
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                            size: 16,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.circular(20),
+                        color: Colors.white.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.2),
+                        ),
                       ),
                       child: Text(
                         isPastDue
@@ -1209,22 +1248,26 @@ class _PostpaidScreenState extends State<PostpaidScreen> {
                                   ? 'Quản trị viên tạm khóa'
                                   : 'Đang tạm khóa')
                             : 'Đang hoạt động',
-                        style: GoogleFonts.roboto(
+                        style: GoogleFonts.beVietnamPro(
                           fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           color: Colors.white,
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  '${FormatUtils.formatDisplayNumber(availableLimit)}đ',
-                  style: GoogleFonts.roboto(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
+                const SizedBox(height: 10),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    _isHiddenBalance
+                        ? '• • • • • • • •'
+                        : '${FormatUtils.formatDisplayNumber(availableLimit)}đ',
+                    style: AppTypography.balanceAmount.copyWith(
+                      letterSpacing: _isHiddenBalance ? 2.5 : -0.5,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -1243,18 +1286,30 @@ class _PostpaidScreenState extends State<PostpaidScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'Đã dùng: ${FormatUtils.formatDisplayNumber(usedAmount)}đ',
-                      style: GoogleFonts.roboto(
-                        fontSize: 12.5,
-                        color: Colors.white.withValues(alpha: 0.92),
+                    Flexible(
+                      child: Text(
+                        'Đã dùng: ${FormatUtils.formatDisplayNumber(usedAmount)}đ',
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.beVietnamPro(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white.withValues(alpha: 0.92),
+                          fontFeatures: AppTypography.tabularFigures,
+                        ),
                       ),
                     ),
-                    Text(
-                      'Tổng hạn mức: ${FormatUtils.formatDisplayNumber(creditLimit)}đ',
-                      style: GoogleFonts.roboto(
-                        fontSize: 12.5,
-                        color: Colors.white.withValues(alpha: 0.92),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Tổng hạn mức: ${FormatUtils.formatDisplayNumber(creditLimit)}đ',
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.right,
+                        style: GoogleFonts.beVietnamPro(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white.withValues(alpha: 0.92),
+                          fontFeatures: AppTypography.tabularFigures,
+                        ),
                       ),
                     ),
                   ],
@@ -1801,10 +1856,11 @@ class _PostpaidScreenState extends State<PostpaidScreen> {
         ),
         Text(
           value,
-          style: GoogleFonts.roboto(
+          style: GoogleFonts.beVietnamPro(
             fontSize: isBold ? 16 : 14,
-            fontWeight: isBold ? FontWeight.w800 : FontWeight.w600,
+            fontWeight: isBold ? FontWeight.w700 : FontWeight.w600,
             color: valueColor ?? kTfText,
+            fontFeatures: AppTypography.tabularFigures,
           ),
         ),
       ],

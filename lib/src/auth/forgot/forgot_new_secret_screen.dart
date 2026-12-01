@@ -5,7 +5,7 @@ import 'package:app/src/services/biometric_service.dart';
 import 'package:app/src/services/forgot_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_plus/iconsax_plus.dart';
 
 /// Bước cuối: nhập mật khẩu / mã PIN mới (6 số) bằng reset token.
 class ForgotNewSecretScreen extends StatefulWidget {
@@ -171,7 +171,7 @@ class _ForgotNewSecretScreenState extends State<ForgotNewSecretScreen>
         builder: (context, isLoading, _) {
           return AuthPrimaryButton(
             label: 'Xác nhận',
-            icon: Iconsax.tick_circle,
+            icon: IconsaxPlusBold.tick_circle,
             loading: isLoading,
             onTap: _submit,
           );
@@ -182,7 +182,8 @@ class _ForgotNewSecretScreenState extends State<ForgotNewSecretScreen>
         children: [
           const SizedBox(height: 6),
           AuthHeroBanner(
-            icon: Iconsax.security,
+            icon: IconsaxPlusBold.lock_1,
+            badgeIcon: IconsaxPlusBold.tick_circle,
             badgeText: 'Hoàn tất khôi phục',
             title: 'Thiết lập ${widget.type.label} mới',
             subtitle:
@@ -230,7 +231,7 @@ class _ForgotNewSecretScreenState extends State<ForgotNewSecretScreen>
                                     const SizedBox(width: 5),
                                     Text(
                                       isHidden ? 'Hiện số' : 'Ẩn số',
-                                      style: GoogleFonts.roboto(
+                                      style: GoogleFonts.beVietnamPro(
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w600,
                                         color: kAuthPinkDark,

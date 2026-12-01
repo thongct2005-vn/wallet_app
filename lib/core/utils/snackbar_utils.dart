@@ -1,4 +1,5 @@
 import 'package:app/core/services/connectivity_service.dart';
+import 'package:app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -12,15 +13,30 @@ class SnackbarUtils {
       _activeController;
 
   static void success(BuildContext context, String message, {String? title}) {
-    _show(context, title: title ?? 'Thành công', message: message, type: SnackbarType.success);
+    _show(
+      context,
+      title: title ?? 'Thành công',
+      message: message,
+      type: SnackbarType.success,
+    );
   }
 
   static void failure(BuildContext context, String message, {String? title}) {
-    _show(context, title: title ?? 'Thất bại', message: message, type: SnackbarType.failure);
+    _show(
+      context,
+      title: title ?? 'Thất bại',
+      message: message,
+      type: SnackbarType.failure,
+    );
   }
 
   static void info(BuildContext context, String message, {String? title}) {
-    _show(context, title: title ?? 'Thông báo', message: message, type: SnackbarType.info);
+    _show(
+      context,
+      title: title ?? 'Thông báo',
+      message: message,
+      type: SnackbarType.info,
+    );
   }
 
   static void developing(
@@ -42,7 +58,7 @@ class SnackbarUtils {
     required String title,
     required String message,
     required SnackbarType type,
-    Duration duration = const Duration(seconds: 10),
+    Duration duration = const Duration(seconds: 4),
   }) {
     final messenger = ScaffoldMessenger.maybeOf(context);
     if (messenger == null) return;
@@ -59,52 +75,56 @@ class SnackbarUtils {
     late final ScaffoldFeatureController<SnackBar, SnackBarClosedReason>
         controller;
     final double bottomMargin =
-        ConnectivityService.instance.isBannerVisible ? 74 : 12;
+        ConnectivityService.instance.isBannerVisible ? 74 : 14;
 
     controller = messenger.showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
         backgroundColor: config.background,
         elevation: 6,
-        margin: EdgeInsets.fromLTRB(14, 12, 14, bottomMargin),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        margin: EdgeInsets.fromLTRB(16, 12, 16, bottomMargin),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: config.accent, width: 0),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          side: BorderSide(
+            color: config.accent.withValues(alpha: 0.28),
+            width: 1,
+          ),
         ),
         duration: duration,
         content: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 4,
-              height: 40,
-              margin: const EdgeInsets.only(right: 12),
+              width: 34,
+              height: 34,
               decoration: BoxDecoration(
-                color: config.accent,
-                borderRadius: BorderRadius.circular(2),
+                color: config.accent.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(10),
               ),
+              child: Icon(config.icon, color: config.foreground, size: 20),
             ),
-            Icon(config.icon, color: config.foreground, size: 24),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
-                    style: GoogleFonts.roboto(
+                    style: GoogleFonts.beVietnamPro(
                       color: config.foreground,
                       fontWeight: FontWeight.w700,
-                      fontSize: 15,
+                      fontSize: 14,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     message,
-                    style: GoogleFonts.roboto(
-                      color: config.foreground.withValues(alpha: 0.9),
-                      fontSize: 14,
+                    style: GoogleFonts.beVietnamPro(
+                      color: config.foreground.withValues(alpha: 0.88),
+                      fontSize: 13,
+                      height: 1.38,
                     ),
                   ),
                 ],
@@ -126,31 +146,31 @@ class SnackbarUtils {
   static _SnackConfig _configFor(SnackbarType type) {
     switch (type) {
       case SnackbarType.success:
-        return _SnackConfig(
-          background: const Color(0xFFE9F9EE),
-          foreground: const Color(0xFF1B7A3D),
-          accent: const Color(0xFF22C55E),
+        return const _SnackConfig(
+          background: AppColors.successBg,
+          foreground: Color(0xFF156E3B),
+          accent: AppColors.success,
           icon: Icons.check_circle_rounded,
         );
       case SnackbarType.failure:
-        return _SnackConfig(
-          background: const Color(0xFFFDECEC),
-          foreground: const Color(0xFFB3261E),
-          accent: const Color(0xFFEF4444),
+        return const _SnackConfig(
+          background: AppColors.errorBg,
+          foreground: Color(0xFFB42318),
+          accent: AppColors.error,
           icon: Icons.cancel_rounded,
         );
       case SnackbarType.info:
-        return _SnackConfig(
-          background: const Color(0xFFEAF2FE),
-          foreground: const Color(0xFF1D4ED8),
-          accent: const Color(0xFF3B82F6),
+        return const _SnackConfig(
+          background: AppColors.infoBg,
+          foreground: Color(0xFF1D4ED8),
+          accent: AppColors.info,
           icon: Icons.info_rounded,
         );
       case SnackbarType.developing:
-        return _SnackConfig(
-          background: const Color(0xFFFDF2F6),
-          foreground: const Color(0xFFC2185B),
-          accent: const Color(0xFFEC407A),
+        return const _SnackConfig(
+          background: AppColors.primaryTint,
+          foreground: AppColors.primaryDark,
+          accent: AppColors.primary,
           icon: Icons.rocket_launch_rounded,
         );
     }

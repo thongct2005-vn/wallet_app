@@ -1,9 +1,11 @@
+import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/widgets/app_icon_badge.dart';
 import 'package:app/src/auth/auth_ui.dart';
 import 'package:app/src/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 /// Hiện dialog chứa mã QR để quét bằng Google Authenticator.
@@ -127,10 +129,11 @@ class _TotpSetupDialogState extends State<_TotpSetupDialog> {
             ),
             child: Text(
               number,
-              style: GoogleFonts.roboto(
+              style: GoogleFonts.beVietnamPro(
                 color: kAuthPinkDark,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
+                fontFeatures: AppTypography.tabularFigures,
               ),
             ),
           ),
@@ -138,10 +141,10 @@ class _TotpSetupDialogState extends State<_TotpSetupDialog> {
           Expanded(
             child: Text(
               text,
-              style: GoogleFonts.roboto(
-                fontSize: 13.2,
-                height: 1.4,
-                color: kAuthText.withValues(alpha: 0.85),
+              style: GoogleFonts.beVietnamPro(
+                fontSize: 13,
+                height: 1.45,
+                color: AppColors.textSecondary,
               ),
             ),
           ),
@@ -170,18 +173,12 @@ class _TotpSetupDialogState extends State<_TotpSetupDialog> {
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: kAuthPinkSoft,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Iconsax.security,
-                      color: kAuthPinkDark,
-                      size: 21,
-                    ),
+                  const AppIconBadge(
+                    icon: IconsaxPlusBold.shield_security,
+                    highlight: Color(0xFFF472B6),
+                    accent: kAuthPinkDark,
+                    size: 42,
+                    iconSize: 21,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -189,8 +186,8 @@ class _TotpSetupDialogState extends State<_TotpSetupDialog> {
                       widget.recover
                           ? 'Lấy lại mã Google Authenticator'
                           : 'Liên kết Google Authenticator',
-                      style: GoogleFonts.roboto(
-                        fontSize: 17.5,
+                      style: GoogleFonts.beVietnamPro(
+                        fontSize: 16.5,
                         fontWeight: FontWeight.w700,
                         color: kAuthText,
                       ),
@@ -246,17 +243,15 @@ class _TotpSetupDialogState extends State<_TotpSetupDialog> {
                 const SizedBox(height: 14),
                 Text(
                   'Khoá thiết lập thủ công',
-                  style: GoogleFonts.roboto(
-                    fontSize: 12,
+                  style: AppTypography.caption.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: kAuthMuted,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Container(
                   padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
                   decoration: BoxDecoration(
-                    color: kAuthBg,
+                    color: AppColors.surfaceSubtle,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: kAuthBorder),
                   ),
@@ -265,11 +260,12 @@ class _TotpSetupDialogState extends State<_TotpSetupDialog> {
                       Expanded(
                         child: SelectableText(
                           _groupSecret(_data!['secret']!),
-                          style: GoogleFonts.roboto(
-                            fontSize: 13.5,
+                          style: GoogleFonts.beVietnamPro(
+                            fontSize: 13,
                             fontWeight: FontWeight.w600,
                             letterSpacing: 0.6,
                             color: kAuthText,
+                            fontFeatures: AppTypography.tabularFigures,
                           ),
                         ),
                       ),
@@ -280,18 +276,20 @@ class _TotpSetupDialogState extends State<_TotpSetupDialog> {
                               _copied ? kAuthSuccess : kAuthPinkDark,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
-                            vertical: 6,
+                            vertical: 8,
                           ),
-                          minimumSize: Size.zero,
+                          minimumSize: const Size(0, 36),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
                         icon: Icon(
-                          _copied ? Icons.check_rounded : Iconsax.copy,
+                          _copied
+                              ? Icons.check_rounded
+                              : IconsaxPlusLinear.copy,
                           size: 16,
                         ),
                         label: Text(
                           _copied ? 'Đã chép' : 'Sao chép',
-                          style: GoogleFonts.roboto(
+                          style: GoogleFonts.beVietnamPro(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
                           ),
@@ -334,8 +332,8 @@ class _TotpSetupDialogState extends State<_TotpSetupDialog> {
                       ),
                       child: Text(
                         'Đóng',
-                        style: GoogleFonts.roboto(
-                          fontSize: 15,
+                        style: GoogleFonts.beVietnamPro(
+                          fontSize: 14.5,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
