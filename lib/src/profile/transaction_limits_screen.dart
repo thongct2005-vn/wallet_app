@@ -125,6 +125,7 @@ class _TransactionLimitsScreenState extends State<TransactionLimitsScreen> {
       builder: (_) => _EditLimitBottomSheet(
         item: item,
         meta: _metaForType(item['transaction_type']?.toString() ?? ''),
+        walletCapacity: _walletCapacity,
       ),
     );
 
@@ -239,12 +240,16 @@ class _TransactionLimitsScreenState extends State<TransactionLimitsScreen> {
   }
 
   Future<void> _onTapResetWalletCapacity() async {
+    final num? defaultCap = _walletCapacity?['default_capacity'] as num?;
+    final String defaultLabel = defaultCap != null
+        ? ' (${FormatUtils.formatDisplayNumber(defaultCap)}đ)'
+        : '';
     bool confirmed = false;
     await DialogUtils.showConfirmation(
       context,
       title: 'Khôi phục sức chứa mặc định',
       message:
-          'Bạn có muốn đưa sức chứa ví về mức mặc định (100.000.000đ) không?',
+          'Bạn có muốn đưa sức chứa ví về mức mặc định$defaultLabel không?',
       cancelText: 'Hủy',
       confirmText: 'Khôi phục',
       onConfirm: () {
@@ -301,12 +306,15 @@ class _TransactionLimitsScreenState extends State<TransactionLimitsScreen> {
     final String type = item['transaction_type']?.toString() ?? '';
     final meta = _metaForType(type);
 
+    final bool isDefaultUnlimited =
+        item['system_max_amount'] == null && item['system_daily_limit'] == null;
     bool confirmed = false;
     await DialogUtils.showConfirmation(
       context,
       title: 'Khôi phục hạn mức mặc định',
-      message:
-          'Bạn có muốn đưa hạn mức "${meta['title']}" về mức tối đa mặc định của hệ thống không?',
+      message: isDefaultUnlimited
+          ? 'Bạn có muốn đưa hạn mức "${meta['title']}" về mặc định (Không giới hạn — xét theo sức chứa ví) không?'
+          : 'Bạn có muốn đưa hạn mức "${meta['title']}" về mức tối đa mặc định của hệ thống không?',
       cancelText: 'Hủy',
       confirmText: 'Khôi phục',
       onConfirm: () {
@@ -645,17 +653,21 @@ class _TransactionLimitsScreenState extends State<TransactionLimitsScreen> {
     final Color accentColor = meta['color'] as Color;
     final IconData icon = meta['icon'] as IconData;
 
-    final num maxAmount = (item['max_amount'] as num?) ?? 0;
-    final num dailyLimit = (item['daily_limit'] as num?) ?? 0;
-    final num sysMax = (item['system_max_amount'] as num?) ?? maxAmount;
-    final num sysDaily = (item['system_daily_limit'] as num?) ?? dailyLimit;
+    final num? maxAmount = item['max_amount'] as num?;
+    final num? dailyLimit = item['daily_limit'] as num?;
+    final num? sysMax = item['system_max_amount'] as num?;
+    final num? sysDaily = item['system_daily_limit'] as num?;
     final num dailyUsed = (item['daily_used'] as num?) ?? 0;
-    final num dailyRemaining =
-        (item['daily_remaining'] as num?) ??
-        (dailyLimit > dailyUsed ? dailyLimit - dailyUsed : 0);
+    final num? dailyRemaining = item['daily_remaining'] as num? ??
+        (dailyLimit == null
+            ? null
+            : (dailyLimit > dailyUsed ? dailyLimit - dailyUsed : 0));
     final bool isCustom = item['is_custom'] == true;
+    final bool isUnlimitedDaily = dailyLimit == null;
+    final num? capRemaining =
+        type == 'TOPUP' ? (_walletCapacity?['remaining_capacity'] as num?) : null;
 
-    final double progress = dailyLimit > 0
+    final double progress = !isUnlimitedDaily && dailyLimit > 0
         ? (dailyUsed / dailyLimit).clamp(0.0, 1.0).toDouble()
         : 0.0;
 
@@ -744,7 +756,9 @@ class _TransactionLimitsScreenState extends State<TransactionLimitsScreen> {
                       ),
                     ),
                     Text(
-                      '${FormatUtils.formatDisplayNumber(dailyUsed)}đ / ${FormatUtils.formatDisplayNumber(dailyLimit)}đ',
+                      isUnlimitedDaily
+                          ? '${FormatUtils.formatDisplayNumber(dailyUsed)}đ / Không giới hạn'
+                          : '${FormatUtils.formatDisplayNumber(dailyUsed)}đ / ${FormatUtils.formatDisplayNumber(dailyLimit)}đ',
                       style: GoogleFonts.roboto(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -768,18 +782,27 @@ class _TransactionLimitsScreenState extends State<TransactionLimitsScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Hạn mức còn lại hôm nay',
+                      isUnlimitedDaily && type == 'TOPUP'
+                          ? 'Giới hạn nạp'
+                          : 'Hạn mức còn lại hôm nay',
                       style: GoogleFonts.roboto(
                         fontSize: 12,
                         color: kAuthMuted,
                       ),
                     ),
-                    Text(
-                      '${FormatUtils.formatDisplayNumber(dailyRemaining)}đ',
-                      style: GoogleFonts.roboto(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: kAuthSuccess,
+                    Flexible(
+                      child: Text(
+                        !isUnlimitedDaily
+                            ? '${FormatUtils.formatDisplayNumber(dailyRemaining ?? 0)}đ'
+                            : capRemaining != null
+                            ? 'Theo sức chứa ví (${FormatUtils.formatDisplayNumber(capRemaining)}đ)'
+                            : 'Không giới hạn',
+                        textAlign: TextAlign.right,
+                        style: GoogleFonts.roboto(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: kAuthSuccess,
+                        ),
                       ),
                     ),
                   ],
@@ -793,17 +816,28 @@ class _TransactionLimitsScreenState extends State<TransactionLimitsScreen> {
               Expanded(
                 child: _buildMetricBox(
                   label: 'Tối đa / lần',
-                  value: '${FormatUtils.formatDisplayNumber(maxAmount)}đ',
-                  note: 'Trần HT: ${FormatUtils.formatDisplayNumber(sysMax)}đ',
+                  value: maxAmount == null
+                      ? 'Không giới hạn'
+                      : '${FormatUtils.formatDisplayNumber(maxAmount)}đ',
+                  note: sysMax == null
+                      ? (type == 'TOPUP'
+                            ? 'Xét theo sức chứa ví'
+                            : 'Trần HT: Không giới hạn')
+                      : 'Trần HT: ${FormatUtils.formatDisplayNumber(sysMax)}đ',
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: _buildMetricBox(
                   label: 'Tối đa / ngày',
-                  value: '${FormatUtils.formatDisplayNumber(dailyLimit)}đ',
-                  note:
-                      'Trần HT: ${FormatUtils.formatDisplayNumber(sysDaily)}đ',
+                  value: dailyLimit == null
+                      ? 'Không giới hạn'
+                      : '${FormatUtils.formatDisplayNumber(dailyLimit)}đ',
+                  note: sysDaily == null
+                      ? (type == 'TOPUP'
+                            ? 'Xét theo sức chứa ví'
+                            : 'Trần HT: Không giới hạn')
+                      : 'Trần HT: ${FormatUtils.formatDisplayNumber(sysDaily)}đ',
                 ),
               ),
             ],
@@ -921,10 +955,12 @@ class _TransactionLimitsScreenState extends State<TransactionLimitsScreen> {
 class _EditLimitBottomSheet extends StatefulWidget {
   final Map<String, dynamic> item;
   final Map<String, dynamic> meta;
+  final Map<String, dynamic>? walletCapacity;
 
   const _EditLimitBottomSheet({
     required this.item,
     required this.meta,
+    this.walletCapacity,
   });
 
   @override
@@ -937,21 +973,28 @@ class _EditLimitBottomSheetState extends State<_EditLimitBottomSheet> {
   String _errorMsg = '';
 
   late final num _sysMin;
-  late final num _sysMax;
-  late final num _sysDaily;
+  late final num? _sysMax;
+  late final num? _sysDaily;
+  late final num _presetRefMax;
 
   @override
   void initState() {
     super.initState();
-    _sysMin = (widget.item['min_amount'] as num?) ?? 10000;
-    _sysMax = (widget.item['system_max_amount'] as num?) ?? 50000000;
-    _sysDaily = (widget.item['system_daily_limit'] as num?) ?? _sysMax;
+    _sysMin = (widget.item['min_amount'] as num?) ?? 1000;
+    _sysMax = widget.item['system_max_amount'] as num?;
+    _sysDaily = widget.item['system_daily_limit'] as num?;
+    _presetRefMax =
+        (widget.walletCapacity?['effective_capacity'] as num?) ??
+        (widget.walletCapacity?['max_capacity'] as num?) ??
+        100000000;
 
-    final curMax = (widget.item['max_amount'] as num?) ?? _sysMax;
-    final curDaily = (widget.item['daily_limit'] as num?) ?? _sysDaily;
+    final num? curMax = widget.item['max_amount'] as num?;
+    final num? curDaily = widget.item['daily_limit'] as num?;
 
-    _maxController.text = FormatUtils.formatDisplayNumber(curMax);
-    _dailyController.text = FormatUtils.formatDisplayNumber(curDaily);
+    _maxController.text =
+        curMax == null ? '' : FormatUtils.formatDisplayNumber(curMax);
+    _dailyController.text =
+        curDaily == null ? '' : FormatUtils.formatDisplayNumber(curDaily);
   }
 
   @override
@@ -976,17 +1019,19 @@ class _EditLimitBottomSheetState extends State<_EditLimitBottomSheet> {
     final maxNum = FormatUtils.formatAmountToNum(_maxController.text);
     final dailyNum = FormatUtils.formatAmountToNum(_dailyController.text);
 
-    if (maxNum < _sysMin || maxNum > _sysMax) {
+    if (maxNum < _sysMin || (_sysMax != null && maxNum > _sysMax)) {
       setState(() {
-        _errorMsg =
-            'Hạn mức mỗi lần phải từ ${FormatUtils.formatDisplayNumber(_sysMin)}đ đến ${FormatUtils.formatDisplayNumber(_sysMax)}đ';
+        _errorMsg = _sysMax == null
+            ? 'Hạn mức mỗi lần tối thiểu là ${FormatUtils.formatDisplayNumber(_sysMin)}đ'
+            : 'Hạn mức mỗi lần phải từ ${FormatUtils.formatDisplayNumber(_sysMin)}đ đến ${FormatUtils.formatDisplayNumber(_sysMax)}đ';
       });
       return;
     }
-    if (dailyNum < _sysMin || dailyNum > _sysDaily) {
+    if (dailyNum < _sysMin || (_sysDaily != null && dailyNum > _sysDaily)) {
       setState(() {
-        _errorMsg =
-            'Hạn mức mỗi ngày phải từ ${FormatUtils.formatDisplayNumber(_sysMin)}đ đến ${FormatUtils.formatDisplayNumber(_sysDaily)}đ';
+        _errorMsg = _sysDaily == null
+            ? 'Hạn mức mỗi ngày tối thiểu là ${FormatUtils.formatDisplayNumber(_sysMin)}đ'
+            : 'Hạn mức mỗi ngày phải từ ${FormatUtils.formatDisplayNumber(_sysMin)}đ đến ${FormatUtils.formatDisplayNumber(_sysDaily)}đ';
       });
       return;
     }
@@ -1004,11 +1049,19 @@ class _EditLimitBottomSheetState extends State<_EditLimitBottomSheet> {
     });
   }
 
-  List<num> _presetAmounts(num ceiling) {
-    final candidates = <num>[2000000, 5000000, 10000000, 20000000, ceiling];
+  List<num> _presetAmounts(num? ceiling) {
+    final num upper = ceiling ?? _presetRefMax;
+    final candidates = <num>[
+      2000000,
+      5000000,
+      10000000,
+      20000000,
+      50000000,
+      upper,
+    ];
     final unique = <num>{};
     for (final c in candidates) {
-      if (c >= _sysMin && c <= ceiling) {
+      if (c >= _sysMin && c <= upper) {
         unique.add(c);
       }
     }
@@ -1070,8 +1123,9 @@ class _EditLimitBottomSheetState extends State<_EditLimitBottomSheet> {
                 const SizedBox(height: 8),
                 _buildCurrencyField(
                   controller: _maxController,
-                  hint:
-                      'Từ ${FormatUtils.formatDisplayNumber(_sysMin)}đ - ${FormatUtils.formatDisplayNumber(_sysMax)}đ',
+                  hint: _sysMax == null
+                      ? 'Tối thiểu ${FormatUtils.formatDisplayNumber(_sysMin)}đ - không giới hạn tối đa'
+                      : 'Từ ${FormatUtils.formatDisplayNumber(_sysMin)}đ - ${FormatUtils.formatDisplayNumber(_sysMax)}đ',
                 ),
                 const SizedBox(height: 8),
                 Wrap(
@@ -1080,7 +1134,7 @@ class _EditLimitBottomSheetState extends State<_EditLimitBottomSheet> {
                   children: [
                     for (final v in _presetAmounts(_sysMax))
                       _buildPresetChip(
-                        label: v == _sysMax
+                        label: _sysMax != null && v == _sysMax
                             ? 'Tối đa (${FormatUtils.formatDisplayNumber(v)}đ)'
                             : '${FormatUtils.formatDisplayNumber(v)}đ',
                         onTap: () => _setAmount(_maxController, v),
@@ -1095,8 +1149,9 @@ class _EditLimitBottomSheetState extends State<_EditLimitBottomSheet> {
                 const SizedBox(height: 8),
                 _buildCurrencyField(
                   controller: _dailyController,
-                  hint:
-                      'Từ ${FormatUtils.formatDisplayNumber(_sysMin)}đ - ${FormatUtils.formatDisplayNumber(_sysDaily)}đ',
+                  hint: _sysDaily == null
+                      ? 'Tối thiểu ${FormatUtils.formatDisplayNumber(_sysMin)}đ - không giới hạn tối đa'
+                      : 'Từ ${FormatUtils.formatDisplayNumber(_sysMin)}đ - ${FormatUtils.formatDisplayNumber(_sysDaily)}đ',
                 ),
                 const SizedBox(height: 8),
                 Wrap(
@@ -1105,7 +1160,7 @@ class _EditLimitBottomSheetState extends State<_EditLimitBottomSheet> {
                   children: [
                     for (final v in _presetAmounts(_sysDaily))
                       _buildPresetChip(
-                        label: v == _sysDaily
+                        label: _sysDaily != null && v == _sysDaily
                             ? 'Tối đa (${FormatUtils.formatDisplayNumber(v)}đ)'
                             : '${FormatUtils.formatDisplayNumber(v)}đ',
                         onTap: () => _setAmount(_dailyController, v),

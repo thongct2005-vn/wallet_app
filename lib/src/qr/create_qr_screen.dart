@@ -6,6 +6,7 @@ import 'package:app/core/utils/snackbar_utils.dart';
 import 'package:app/core/widgets/pin_bottomsheet/pin_sheet_common.dart';
 import 'package:app/src/qr/qr_download_card.dart';
 import 'package:app/src/services/payment_service.dart';
+import 'package:app/src/services/user_service.dart';
 import 'package:app/src/transfer/transfer_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -87,6 +88,9 @@ class _CreateQRScreenState extends State<CreateQRScreen> {
   );
 
   final PaymentService _paymentService = PaymentService();
+  final UserService _userService = UserService();
+  num? _qrMinAmount;
+  num? _qrMaxAmount;
   final TextEditingController _textController = TextEditingController();
   final TextEditingController _amountController = TextEditingController();
   final TextEditingController _desController = TextEditingController();
@@ -121,6 +125,17 @@ class _CreateQRScreenState extends State<CreateQRScreen> {
     _fullName = _userController.fullName.value;
     _avatar = FormatUtils.formatAvatar(_fullName ?? '?');
     _loadStaticQRToken();
+    _loadQrLimits();
+  }
+
+  Future<void> _loadQrLimits() async {
+    final res = await _userService.getTransactionLimits();
+    if (!mounted || res['is_success'] != true || res['data'] is! Map) return;
+    final qr = (res['data'] as Map)['QR_PAYMENT'];
+    if (qr is Map) {
+      _qrMinAmount = qr['min_amount'] as num?;
+      _qrMaxAmount = qr['max_amount'] as num?;
+    }
   }
 
   void _onAmountControllerChanged() {
@@ -541,12 +556,14 @@ class _CreateQRScreenState extends State<CreateQRScreen> {
                                   if (amountNum == 0) {
                                     _amountMsgNotifier.value =
                                         'Vui lòng nhập số tiền';
-                                  } else if (amountNum < 1000) {
+                                  } else if (_qrMinAmount != null &&
+                                      amountNum < _qrMinAmount!) {
                                     _amountMsgNotifier.value =
-                                        'Số tiền tối thiểu là 1000đ';
-                                  } else if (amountNum > 50000000) {
+                                        'Số tiền tối thiểu là ${FormatUtils.formatDisplayNumber(_qrMinAmount!)}đ';
+                                  } else if (_qrMaxAmount != null &&
+                                      amountNum > _qrMaxAmount!) {
                                     _amountMsgNotifier.value =
-                                        'Số tiền tối đa là 50.000.000đ';
+                                        'Số tiền tối đa là ${FormatUtils.formatDisplayNumber(_qrMaxAmount!)}đ';
                                   } else {
                                     _amountMsgNotifier.value = '';
                                   }

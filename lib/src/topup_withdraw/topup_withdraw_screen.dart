@@ -5,6 +5,7 @@ import 'package:app/core/utils/snackbar_utils.dart';
 import 'package:app/src/home/home_screen.dart';
 import 'package:app/src/link_bank/link_bank_screen.dart';
 import 'package:app/src/services/bank_service.dart';
+import 'package:app/src/services/user_service.dart';
 import 'package:app/src/topup_withdraw/confirm_topup_withdrawn_screen.dart';
 import 'package:app/src/transfer/transfer_ui.dart';
 import 'package:flutter/material.dart';
@@ -148,6 +149,7 @@ class _TopUpWithdrawScreenState extends State<TopUpWithdrawScreen> {
 
   final TextEditingController _amountController = TextEditingController();
   late final BankService _bankService;
+  late final UserService _userService;
   late final ConnectivityService _connectivityService;
   bool _isTopUpTab = true;
   bool _isCheckingInitialBank = false;
@@ -157,6 +159,9 @@ class _TopUpWithdrawScreenState extends State<TopUpWithdrawScreen> {
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
   final ValueNotifier<bool> _hasAmountNotifier = ValueNotifier<bool>(false);
 
+  Map<String, dynamic>? _limitsPayload;
+  bool _isLoadingLimits = true;
+
   final FocusNode _focusNode = FocusNode();
   final ValueNotifier<String> _msgNotifier = ValueNotifier<String>('');
 
@@ -164,11 +169,84 @@ class _TopUpWithdrawScreenState extends State<TopUpWithdrawScreen> {
   void initState() {
     super.initState();
     _bankService = widget.bankService ?? BankService();
+    _userService = UserService();
     _connectivityService =
         widget.connectivityService ?? ConnectivityService.instance;
     _isTopUpTab = widget.isTopUpTab;
     _isCheckingInitialBank = widget.checkBankLinkOnOpen;
     _amountController.addListener(_onAmountControllerChanged);
+    _loadLimits();
+  }
+
+  Future<void> _loadLimits() async {
+    final res = await _userService.getTransactionLimits();
+    if (!mounted) return;
+    if (res['is_success'] == true && res['data'] is Map) {
+      setState(() {
+        _limitsPayload = Map<String, dynamic>.from(res['data'] as Map);
+        _isLoadingLimits = false;
+      });
+      if (_amountController.text.isNotEmpty) {
+        _handleAmountChanged(_amountController.text);
+      }
+    } else {
+      setState(() => _isLoadingLimits = false);
+    }
+  }
+
+  Map<String, dynamic>? _currentRule() {
+    final data = _limitsPayload;
+    if (data == null) return null;
+    final key = _isTopUpTab ? 'TOPUP' : 'WITHDRAW';
+    final direct = data[key];
+    if (direct is Map) return Map<String, dynamic>.from(direct);
+    final rawList = data['limits'];
+    if (rawList is List) {
+      for (final e in rawList) {
+        if (e is Map && e['transaction_type']?.toString() == key) {
+          return Map<String, dynamic>.from(e);
+        }
+      }
+    }
+    return null;
+  }
+
+  Map<String, dynamic>? _walletCapacity() {
+    final raw = _limitsPayload?['wallet_capacity'];
+    return raw is Map ? Map<String, dynamic>.from(raw) : null;
+  }
+
+  String _buildDynamicLimitHint() {
+    if (_isLoadingLimits) return 'Đang tải hạn mức từ hệ thống...';
+    final rule = _currentRule();
+    if (rule == null) {
+      return _isTopUpTab
+          ? 'Nhập số tiền cần nạp'
+          : 'Nhập số tiền cần rút';
+    }
+    final num? minAmt = rule['min_amount'] as num?;
+    final num? maxAmt = rule['max_amount'] as num?;
+    final num? dailyRem = rule['daily_remaining'] as num?;
+    final cap = _walletCapacity();
+    final num? remCap = cap?['remaining_capacity'] as num?;
+
+    final parts = <String>[];
+    if (minAmt != null) {
+      parts.add('Tối thiểu ${FormatUtils.formatDisplayNumber(minAmt)}đ');
+    }
+    if (maxAmt != null) {
+      parts.add('tối đa ${FormatUtils.formatDisplayNumber(maxAmt)}đ/lần');
+    } 
+    if (_isTopUpTab && remCap != null) {
+      parts.add(
+        'có thể nạp thêm ${FormatUtils.formatDisplayNumber(remCap)}đ',
+      );
+    } else if (!_isTopUpTab && dailyRem != null) {
+      parts.add(
+        'còn lại hôm nay ${FormatUtils.formatDisplayNumber(dailyRem)}đ',
+      );
+    }
+    return parts.join(' - ');
   }
 
   @override
@@ -262,15 +340,34 @@ class _TopUpWithdrawScreenState extends State<TopUpWithdrawScreen> {
   }
 
   void _handleAmountChanged(String value) {
-    num amountNum = FormatUtils.formatAmountToNum(value);
+    final num amountNum = FormatUtils.formatAmountToNum(value);
+    final rule = _currentRule();
+    final num? minAmt = rule?['min_amount'] as num?;
+    final num? maxAmt = rule?['max_amount'] as num?;
+    final num? dailyRem = rule?['daily_remaining'] as num?;
+    final cap = _walletCapacity();
+    final num? remCap = cap?['remaining_capacity'] as num?;
+    final num? effCap = cap?['effective_capacity'] as num?;
+
     if (amountNum == 0) {
       _msgNotifier.value = _isTopUpTab
           ? 'Vui lòng nhập số tiền cần nạp'
           : 'Vui lòng nhập số tiền cần rút';
-    } else if (amountNum < 10000) {
-      _msgNotifier.value = 'Số tiền tối thiểu là 10.000đ';
-    } else if (amountNum > 50000000) {
-      _msgNotifier.value = 'Số tiền tối đa là 50.000.000đ';
+    } else if (minAmt != null && amountNum < minAmt) {
+      _msgNotifier.value =
+          'Số tiền tối thiểu là ${FormatUtils.formatDisplayNumber(minAmt)}đ';
+    } else if (maxAmt != null && amountNum > maxAmt) {
+      _msgNotifier.value =
+          'Số tiền tối đa mỗi lần là ${FormatUtils.formatDisplayNumber(maxAmt)}đ';
+    } else if (dailyRem != null && amountNum > dailyRem) {
+      _msgNotifier.value =
+          'Vượt hạn mức còn lại hôm nay (${FormatUtils.formatDisplayNumber(dailyRem)}đ)';
+    } else if (_isTopUpTab && remCap != null && amountNum > remCap) {
+      final capText = effCap != null
+          ? ' (${FormatUtils.formatDisplayNumber(effCap)}đ)'
+          : '';
+      _msgNotifier.value =
+          'Vượt sức chứa tối đa của ví$capText. Hiện chỉ có thể nạp thêm tối đa ${FormatUtils.formatDisplayNumber(remCap)}đ';
     } else {
       _msgNotifier.value = '';
     }
@@ -466,7 +563,7 @@ class _TopUpWithdrawScreenState extends State<TopUpWithdrawScreen> {
                                                 autocorrect: false,
                                                 enableIMEPersonalizedLearning:
                                                     false,
-                                                maxLength: 10,
+                                                maxLength: 13,
                                                 inputFormatters:
                                                     _currencyFormatters,
                                                 onChanged: _handleAmountChanged,
@@ -559,7 +656,7 @@ class _TopUpWithdrawScreenState extends State<TopUpWithdrawScreen> {
                                         );
                                       }
                                       return Text(
-                                        'Tối thiểu 10.000đ - tối đa 50.000.000đ',
+                                        _buildDynamicLimitHint(),
                                         style: _helperTextStyle,
                                       );
                                     },

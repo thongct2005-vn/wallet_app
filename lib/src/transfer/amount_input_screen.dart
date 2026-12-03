@@ -2,6 +2,7 @@ import 'package:app/core/utils/currency_formatter.dart';
 import 'package:app/core/utils/format_utils.dart';
 import 'package:app/src/home/home_screen.dart';
 import 'package:app/src/services/bank_service.dart';
+import 'package:app/src/services/user_service.dart';
 import 'package:app/src/transfer/confirm_tranfer_screen.dart';
 import 'package:app/src/transfer/transfer_funding_helper.dart';
 import 'package:app/src/transfer/transfer_ui.dart';
@@ -101,6 +102,9 @@ class _AmountInputScreenState extends State<AmountInputScreen> {
   final FocusNode _desFocusNode = FocusNode();
   final WalletService _walletService = WalletService();
   final BankService _bankService = BankService();
+  final UserService _userService = UserService();
+  num? _minAmount;
+  num? _maxAmount;
 
   final ValueNotifier<String> _msgNotifier = ValueNotifier<String>('');
   final ValueNotifier<int> _selectedDesHint = ValueNotifier<int>(0);
@@ -150,6 +154,32 @@ class _AmountInputScreenState extends State<AmountInputScreen> {
     _desFocusNode.addListener(_onFocusChanged);
     _amountController.addListener(_onAmountControllerChanged);
     _descriptionController.addListener(_onDescriptionControllerChanged);
+    _loadTransferLimit();
+  }
+
+  Future<void> _loadTransferLimit() async {
+    final res = await _userService.getTransactionLimits();
+    if (!mounted || res['is_success'] != true || res['data'] is! Map) return;
+    final data = res['data'] as Map;
+    final key =
+        (widget.isMerchant && widget.referenceCode != null && widget.referenceCode!.isNotEmpty)
+            ? 'QR_PAYMENT'
+            : 'TRANSFER';
+    Map? rule = data[key] is Map ? data[key] as Map : null;
+    if (rule == null && data['limits'] is List) {
+      for (final item in data['limits'] as List) {
+        if (item is Map && item['transaction_type']?.toString() == 'TRANSFER') {
+          rule = item;
+          break;
+        }
+      }
+    }
+    if (rule == null) return;
+    _minAmount = rule['min_amount'] as num?;
+    _maxAmount = rule['max_amount'] as num?;
+    if (_amountController.text.isNotEmpty) {
+      _handleAmountChanged(_amountController.text);
+    }
   }
 
   void _onFocusChanged() {
@@ -817,20 +847,22 @@ class _AmountInputScreenState extends State<AmountInputScreen> {
   }
 
   void _handleAmountChanged(String value) {
-    num amountNum = FormatUtils.formatAmountToNum(value);
+    final num amountNum = FormatUtils.formatAmountToNum(value);
     if (amountNum == 0) {
       _amountHintOne = '';
       _amountHintTwo = '';
       _amountHintThree = '';
       _msgNotifier.value = 'Vui lòng nhập số tiền';
     } else {
-      _amountHintOne = _calculateHint(amountNum, 1000, 10);
-      _amountHintTwo = _calculateHint(amountNum, 10000, 100);
-      _amountHintThree = _calculateHint(amountNum, 100000, 1000);
-      if (amountNum < 1000) {
-        _msgNotifier.value = 'Số tiền tối thiểu là 1000đ';
-      } else if (amountNum > 50000000) {
-        _msgNotifier.value = 'Số tiền tối đa là 50.000.000đ';
+      _amountHintOne = _calculateHint(amountNum, 1000, 10, maxAmount: _maxAmount);
+      _amountHintTwo = _calculateHint(amountNum, 10000, 100, maxAmount: _maxAmount);
+      _amountHintThree = _calculateHint(amountNum, 100000, 1000, maxAmount: _maxAmount);
+      if (_minAmount != null && amountNum < _minAmount!) {
+        _msgNotifier.value =
+            'Số tiền tối thiểu là ${FormatUtils.formatDisplayNumber(_minAmount!)}đ';
+      } else if (_maxAmount != null && amountNum > _maxAmount!) {
+        _msgNotifier.value =
+            'Số tiền tối đa là ${FormatUtils.formatDisplayNumber(_maxAmount!)}đ';
       } else {
         _msgNotifier.value = '';
       }
@@ -841,14 +873,15 @@ class _AmountInputScreenState extends State<AmountInputScreen> {
 String _calculateHint(
   num baseAmount,
   num multiplyIfSmall,
-  num multiplyIfLarge,
-) {
+  num multiplyIfLarge, {
+  num? maxAmount,
+}) {
   if (baseAmount == 0) return '';
 
-  num calculatedAmount = (baseAmount < 1000)
+  final num calculatedAmount = (baseAmount < 1000)
       ? baseAmount * multiplyIfSmall
       : baseAmount * multiplyIfLarge;
-  if (calculatedAmount <= 50000000) {
+  if (maxAmount == null || calculatedAmount <= maxAmount) {
     return '${FormatUtils.formatDisplayNumber(calculatedAmount)}đ';
   }
 
