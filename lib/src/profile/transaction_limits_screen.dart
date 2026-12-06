@@ -118,7 +118,7 @@ class _TransactionLimitsScreenState extends State<TransactionLimitsScreen> {
     final hasPin = await _ensureHasPin();
     if (!hasPin || !mounted) return;
 
-    final draft = await showModalBottomSheet<Map<String, num>>(
+    final draft = await showModalBottomSheet<Map<String, num?>>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -132,9 +132,50 @@ class _TransactionLimitsScreenState extends State<TransactionLimitsScreen> {
     if (draft == null || !mounted) return;
 
     final String type = item['transaction_type']?.toString() ?? '';
-    final num newMax = draft['max_amount']!;
-    final num newDaily = draft['daily_limit']!;
+    final num? newMax = draft['max_amount'];
+    final num? newDaily = draft['daily_limit'];
     final String idempotencyKey = _uuid.v7();
+
+    if (newMax == null && newDaily == null) {
+      if (item['is_custom'] != true) return;
+      await showCheckPinDialog(
+        context: context,
+        customTitle: 'Nhập mã PIN để đặt Không giới hạn',
+        onCheckPin: (pin) async {
+          try {
+            return await _walletService.checkPin(
+              pin,
+              idempotencyKey,
+              action: 'RESET_LIMIT',
+              params: {'transaction_type': type},
+            );
+          } catch (_) {
+            return {'is_success': false};
+          }
+        },
+        onSuccess: (pinToken) async {
+          final res = await _userService.resetTransactionLimit(
+            transactionType: type,
+            idempotencyKey: idempotencyKey,
+            pinToken: pinToken,
+          );
+          if (!mounted) return;
+          if (res['is_success'] == true && res['data'] is Map) {
+            _applyLimitsPayload(res['data'] as Map);
+            SnackbarUtils.success(
+              context,
+              res['message']?.toString() ?? 'Đã đặt hạn mức về Không giới hạn',
+            );
+          } else {
+            SnackbarUtils.failure(
+              context,
+              res['message']?.toString() ?? 'Không thể cập nhật hạn mức',
+            );
+          }
+        },
+      );
+      return;
+    }
 
     await showCheckPinDialog(
       context: context,
@@ -147,8 +188,8 @@ class _TransactionLimitsScreenState extends State<TransactionLimitsScreen> {
             action: 'UPDATE_LIMIT',
             params: {
               'transaction_type': type,
-              'max_amount': newMax.toString(),
-              'daily_limit': newDaily.toString(),
+              'max_amount': newMax!.toString(),
+              'daily_limit': newDaily!.toString(),
             },
           );
         } catch (_) {
@@ -158,8 +199,8 @@ class _TransactionLimitsScreenState extends State<TransactionLimitsScreen> {
       onSuccess: (pinToken) async {
         final res = await _userService.updateTransactionLimit(
           transactionType: type,
-          maxAmount: newMax,
-          dailyLimit: newDaily,
+          maxAmount: newMax!,
+          dailyLimit: newDaily!,
           idempotencyKey: idempotencyKey,
           pinToken: pinToken,
         );
@@ -1015,9 +1056,37 @@ class _EditLimitBottomSheetState extends State<_EditLimitBottomSheet> {
     }
   }
 
+  void _clearToUnlimited() {
+    _maxController.clear();
+    _dailyController.clear();
+    if (_errorMsg.isNotEmpty) {
+      setState(() => _errorMsg = '');
+    }
+  }
+
   void _onSave() {
-    final maxNum = FormatUtils.formatAmountToNum(_maxController.text);
-    final dailyNum = FormatUtils.formatAmountToNum(_dailyController.text);
+    final rawMax = _maxController.text.trim();
+    final rawDaily = _dailyController.text.trim();
+    final bool canBeUnlimited = _sysMax == null && _sysDaily == null;
+
+    if (canBeUnlimited && rawMax.isEmpty && rawDaily.isEmpty) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      Navigator.pop<Map<String, num?>>(context, {
+        'max_amount': null,
+        'daily_limit': null,
+      });
+      return;
+    }
+    if (canBeUnlimited && (rawMax.isEmpty || rawDaily.isEmpty)) {
+      setState(() {
+        _errorMsg =
+            'Vui lòng nhập cả hai hạn mức hoặc để trống cả hai để chọn Không giới hạn';
+      });
+      return;
+    }
+
+    final maxNum = FormatUtils.formatAmountToNum(rawMax);
+    final dailyNum = FormatUtils.formatAmountToNum(rawDaily);
 
     if (maxNum < _sysMin || (_sysMax != null && maxNum > _sysMax)) {
       setState(() {
@@ -1043,7 +1112,7 @@ class _EditLimitBottomSheetState extends State<_EditLimitBottomSheet> {
     }
 
     FocusManager.instance.primaryFocus?.unfocus();
-    Navigator.pop(context, {
+    Navigator.pop<Map<String, num?>>(context, {
       'max_amount': maxNum,
       'daily_limit': dailyNum,
     });
@@ -1070,9 +1139,7 @@ class _EditLimitBottomSheetState extends State<_EditLimitBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-    return Padding(
-      padding: EdgeInsets.only(bottom: bottomInset),
+    return SmoothKeyboardSheet(
       child: DecoratedBox(
         decoration: const BoxDecoration(
           color: Colors.white,
@@ -1132,6 +1199,11 @@ class _EditLimitBottomSheetState extends State<_EditLimitBottomSheet> {
                   spacing: 8,
                   runSpacing: 6,
                   children: [
+                    if (_sysMax == null && _sysDaily == null)
+                      _buildPresetChip(
+                        label: 'Không giới hạn',
+                        onTap: _clearToUnlimited,
+                      ),
                     for (final v in _presetAmounts(_sysMax))
                       _buildPresetChip(
                         label: _sysMax != null && v == _sysMax
@@ -1158,6 +1230,11 @@ class _EditLimitBottomSheetState extends State<_EditLimitBottomSheet> {
                   spacing: 8,
                   runSpacing: 6,
                   children: [
+                    if (_sysMax == null && _sysDaily == null)
+                      _buildPresetChip(
+                        label: 'Không giới hạn',
+                        onTap: _clearToUnlimited,
+                      ),
                     for (final v in _presetAmounts(_sysDaily))
                       _buildPresetChip(
                         label: _sysDaily != null && v == _sysDaily
@@ -1343,9 +1420,7 @@ class _EditCapacityBottomSheetState extends State<_EditCapacityBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-    return Padding(
-      padding: EdgeInsets.only(bottom: bottomInset),
+    return SmoothKeyboardSheet(
       child: DecoratedBox(
         decoration: const BoxDecoration(
           color: Colors.white,

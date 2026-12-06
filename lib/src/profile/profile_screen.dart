@@ -8,6 +8,7 @@ import 'package:app/src/kyc/kyc_guide_screen.dart';
 import 'package:app/src/link_bank/manage_linked_banks_screen.dart';
 import 'package:app/src/profile/security_screen.dart';
 import 'package:app/src/profile/transaction_limits_screen.dart';
+import 'package:app/src/support/ai_support_chat_screen.dart';
 import 'package:app/src/services/auth_service.dart';
 import 'package:app/src/services/socket_service.dart';
 import 'package:flutter/material.dart';
@@ -89,8 +90,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _buildItem(
                 context,
                 icon: IconsaxPlusBold.personalcard,
-                highlight: const Color(0xFFF472B6),
-                accent: const Color(0xFFDB2777),
+                highlight: const Color(0xFF818CF8),
+                accent: const Color(0xFF4F46E5),
                 title: 'Thông tin cá nhân',
                 description: 'Cập nhật thông tin cá nhân của bạn',
                 onTap: () => _showConfirmUpdateKyc(context),
@@ -159,11 +160,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _buildItem(
                 context,
                 icon: IconsaxPlusBold.headphone,
-                highlight: const Color(0xFF818CF8),
-                accent: const Color(0xFF4F46E5),
+                highlight: const Color(0xFFF472B6),
+                accent: const Color(0xFFDB2777),
                 title: 'Hỗ trợ',
-                description: 'Nhận trợ giúp và liên hệ để được hỗ trợ',
-                onTap: () => SnackbarUtils.developing(context),
+                description: 'Chat với Trợ lý AI tư vấn 24/7',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const AiSupportChatScreen(),
+                    ),
+                  );
+                },
               ),
             ]),
             const SizedBox(height: 18),

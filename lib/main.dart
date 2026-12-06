@@ -59,8 +59,12 @@ class _MainAppState extends State<MainApp> {
       navigatorKey: navigatorKey,
       theme: _lightTheme,
       builder: (context, child) {
-        return NetworkStatusOverlay(
-          child: child ?? const SizedBox.shrink(),
+        return GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+          child: NetworkStatusOverlay(
+            child: child ?? const SizedBox.shrink(),
+          ),
         );
       },
       home: widget.initialScreen,

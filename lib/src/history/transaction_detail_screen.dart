@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:app/core/controller/user_controller.dart';
 import 'package:app/core/utils/snackbar_utils.dart';
 import 'package:app/src/history/transaction_model.dart';
+import 'package:app/src/support/ai_support_chat_screen.dart';
 import 'package:app/src/home/home_screen.dart';
 import 'package:app/src/postpaid/postpaid_screen.dart';
 import 'package:app/src/topup_withdraw/topup_withdraw_screen.dart';
@@ -383,9 +384,14 @@ class TransactionDetailScreen extends StatelessWidget {
                         Expanded(
                           child: OutlinedButton(
                             onPressed: () {
-                              SnackbarUtils.developing(
+                              Navigator.push(
                                 context,
-                                message: 'Tính năng đang phát triển',
+                                MaterialPageRoute(
+                                  builder: (_) => AiSupportChatScreen(
+                                    initialDraft:
+                                        'Tôi cần hỗ trợ về giao dịch mã ${transactionModel.id}',
+                                  ),
+                                ),
                               );
                             },
                             style: OutlinedButton.styleFrom(

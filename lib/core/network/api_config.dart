@@ -96,4 +96,8 @@ class ApiConfig {
   static const String checkUserKYC = '$baseUrl/kyc/check';
   static const String verifyKYC = '$baseUrl/kyc/verify';
   static const String updateKYC = '$baseUrl/kyc/update';
+
+  // AI SUPPORT CHAT
+  static const String aiSupportHistory = '$baseUrl/ai-support/history';
+  static const String aiSupportMessages = '$baseUrl/ai-support/messages';
 }
