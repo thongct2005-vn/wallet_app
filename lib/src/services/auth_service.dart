@@ -7,13 +7,22 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 class AuthService {
   final api = ApiClient().dio;
   static const _storage = FlutterSecureStorage();
+  static const Duration _mailTimeout = Duration(seconds: 30);
 
   Options get _public => Options(extra: {'skipAuth': true});
 
+  Options get _publicMail => Options(
+    extra: {'skipAuth': true},
+    sendTimeout: _mailTimeout,
+    receiveTimeout: _mailTimeout,
+  );
+
   // otp_token gửi qua header, không gửi trong body
-  Options _withOtpToken(String otpToken) => Options(
+  Options _withOtpToken(String otpToken, {Duration? timeout}) => Options(
     extra: {'skipAuth': true},
     headers: {'x-otp-token': otpToken},
+    sendTimeout: timeout,
+    receiveTimeout: timeout,
   );
 
   Map<String, dynamic> _errorWithStatus(Object e) {
@@ -49,7 +58,7 @@ class AuthService {
       final result = await api.post(
         ApiConfig.login,
         data: {'phone': phone, 'password': password},
-        options: _public,
+        options: _publicMail,
       );
 
       return {
@@ -222,7 +231,7 @@ class AuthService {
       final result = await api.post(
         ApiConfig.resendLoginOtp,
         data: {},
-        options: _withOtpToken(otpToken),
+        options: _withOtpToken(otpToken, timeout: _mailTimeout),
       );
       return {'is_success': true, 'message': result.data['message']};
     } catch (e) {
@@ -287,7 +296,7 @@ class AuthService {
       final result = await api.post(
         ApiConfig.register,
         data: {'phone': phone, 'email': email},
-        options: _public,
+        options: _publicMail,
       );
       return {'is_success': true, 'message': result.data['message'], 'data':result.data['data']};
     } catch (e) {

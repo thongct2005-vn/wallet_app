@@ -433,8 +433,10 @@ class _KycFaceScreenState extends State<KycFaceScreen> {
       if (!mounted) return;
       final isSuccess = result['is_success'] == true;
       if (isSuccess) {
-        final name = result['data']?['full_name'];
-        if (name != null) _userController.setUserFullName(newFullName: name);
+        final name = result['data']?['full_name']?.toString().trim();
+        if (name != null && name.isNotEmpty) {
+          _userController.setUserFullName(newFullName: name);
+        }
       }
       Navigator.pushAndRemoveUntil(
         context,
@@ -469,9 +471,10 @@ class _KycFaceScreenState extends State<KycFaceScreen> {
       );
       if (!mounted) return;
       if (result['is_success'] == true) {
-        _userController.setUserFullName(
-          newFullName: result['data']?['full_name'] ?? 'Không rõ tên',
-        );
+        final name = result['data']?['full_name']?.toString().trim();
+        if (name != null && name.isNotEmpty) {
+          _userController.setUserFullName(newFullName: name);
+        }
       }
       Navigator.pushAndRemoveUntil(
         context,

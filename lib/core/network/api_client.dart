@@ -66,8 +66,8 @@ class ApiClient {
     dio = Dio(
       BaseOptions(
         baseUrl: ApiConfig.baseUrl,
-        connectTimeout: const Duration(seconds: 5),
-        receiveTimeout: const Duration(seconds: 5),
+        connectTimeout: const Duration(seconds: 10),
+        receiveTimeout: const Duration(seconds: 15),
         headers: _ngrokHeaders,
       ),
     );
@@ -171,8 +171,8 @@ class ApiClient {
         BaseOptions(
           baseUrl: dio.options.baseUrl,
           headers: {..._ngrokHeaders, 'X-Device-Id': deviceId},
-          connectTimeout: const Duration(seconds: 5),
-          receiveTimeout: const Duration(seconds: 5),
+          connectTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 15),
         ),
       );
       final response = await refreshDio.post(

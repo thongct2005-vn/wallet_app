@@ -217,7 +217,7 @@ class TransactionService {
           'start_date': _dateOnly(startDate),
           'end_date': _dateOnly(endDate),
         },
-        options: Options(receiveTimeout: const Duration(seconds: 30)),
+        options: Options(receiveTimeout: const Duration(seconds: 45)),
       );
       return {
         'is_success': true,

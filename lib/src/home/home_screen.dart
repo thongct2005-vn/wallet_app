@@ -983,10 +983,13 @@ class _HomeScreenState extends State<HomeScreen> {
         return;
       }
 
+      final nextFullName = (result['full_name'] ?? '').toString().trim();
       _userController.setUserData(
         newId: result['user_id'].toString(),
         newPhone: (result['phone'] ?? '').toString(),
-        newFullName: (result['full_name'] ?? '').toString(),
+        newFullName: nextFullName.isNotEmpty
+            ? nextFullName
+            : _userController.fullName.value,
         newBalance: (homeData['balance'] ?? _userController.balance.value)
             .toString(),
         newHasPin: homeData['has_pin'] == true,

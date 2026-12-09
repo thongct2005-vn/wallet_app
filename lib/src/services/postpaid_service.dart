@@ -159,7 +159,7 @@ class PostpaidService {
           if (keyword != null && keyword.trim().isNotEmpty)
             'keyword': keyword.trim(),
         },
-        options: Options(receiveTimeout: const Duration(seconds: 30)),
+        options: Options(receiveTimeout: const Duration(seconds: 45)),
       );
       return {
         'is_success': true,

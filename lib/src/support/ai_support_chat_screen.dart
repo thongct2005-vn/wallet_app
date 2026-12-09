@@ -382,16 +382,30 @@ class _AiSupportChatScreenState extends State<AiSupportChatScreen> {
         ),
         actions: [
           if (_messages.isNotEmpty)
-            IconButton(
-              tooltip: 'Xóa lịch sử trò chuyện',
-              onPressed: _confirmClearHistory,
-              icon: const Icon(
-                IconsaxPlusLinear.trash,
-                size: 20,
-                color: AppColors.textSecondary,
+            Center(
+              child: Container(
+                height: 40,
+                width: 40,
+                margin: const EdgeInsets.only(right: 10),
+                decoration: BoxDecoration(
+                  border: Border.all(color: AppColors.borderSubtle),
+                  shape: BoxShape.circle,
+                  color: AppColors.surface.withValues(alpha: 0.94),
+                  boxShadow: AppShadows.floatingControl,
+                ),
+                child: IconButton(
+                  tooltip: 'Làm mới cuộc trò chuyện',
+                  onPressed: _confirmClearHistory,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+                  icon: const Icon(
+                    IconsaxPlusLinear.broom,
+                    size: 19,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
               ),
             ),
-          const SizedBox(width: 6),
         ],
       ),
         body: Stack(

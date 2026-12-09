@@ -7,6 +7,12 @@ import 'package:dio/dio.dart';
 
 class KYCService {
   final api = ApiClient().dio;
+  static const Duration _kycTimeout = Duration(seconds: 90);
+  static Options _kycOptions() => Options(
+    contentType: 'multipart/form-data',
+    sendTimeout: _kycTimeout,
+    receiveTimeout: _kycTimeout,
+  );
   Future<Map<String, dynamic>> checkUserKYC() async {
     try {
       final result = await api.get(ApiConfig.checkUserKYC);
@@ -32,9 +38,17 @@ class KYCService {
         'face': await MultipartFile.fromFile(faceImage.path),
       });
 
-      final result = await api.post(ApiConfig.verifyKYC, data: formData);
+      final result = await api.post(
+        ApiConfig.verifyKYC,
+        data: formData,
+        options: _kycOptions(),
+      );
 
-      return {'is_success': true, 'message': result.data['message']};
+      return {
+        'is_success': true,
+        'message': result.data['message'],
+        'data': result.data['data'],
+      };
     } catch (e) {
       return ApiErrorHandler.handleError(e);
     }
@@ -65,11 +79,7 @@ class KYCService {
       final result = await api.put(
         ApiConfig.updateKYC,
         data: formData,
-        options: Options(
-          contentType: 'multipart/form-data',
-          sendTimeout: const Duration(seconds: 90),
-          receiveTimeout: const Duration(seconds: 90),
-        ),
+        options: _kycOptions(),
       );
 
       return {

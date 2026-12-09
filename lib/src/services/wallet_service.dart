@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 
 class WalletService {
   final api = ApiClient().dio;
+  static const Duration _mailTimeout = Duration(seconds: 30);
 
   Future<Map<String, dynamic>> getWalletBalance() async {
     try {
@@ -57,6 +58,10 @@ class WalletService {
           'action': action,
           'params': params,
         },
+        options: Options(
+          sendTimeout: _mailTimeout,
+          receiveTimeout: _mailTimeout,
+        ),
       );
       final data = result.data['data'];
       return {
@@ -101,7 +106,11 @@ class WalletService {
     try {
       final result = await api.post(
         ApiConfig.resendPinChallenge,
-        options: Options(headers: {'x-otp-token': challengeToken}),
+        options: Options(
+          headers: {'x-otp-token': challengeToken},
+          sendTimeout: _mailTimeout,
+          receiveTimeout: _mailTimeout,
+        ),
       );
       final data = result.data['data'];
       return {

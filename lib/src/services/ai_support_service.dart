@@ -34,6 +34,8 @@ class AiSupportService {
       final res = await _api.post(
         ApiConfig.aiSupportMessages,
         data: {'message': message},
+        // Gọi AI (kèm fallback nhiều provider nếu quá tải) có thể mất > 15s mặc định của ApiClient.
+        options: Options(receiveTimeout: const Duration(seconds: 35)),
       );
       return {
         'is_success': true,
