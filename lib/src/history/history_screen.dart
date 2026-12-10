@@ -236,6 +236,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         child: Scaffold(
           backgroundColor: const Color(0xFFFAF6F8),
           extendBodyBehindAppBar: true,
+          resizeToAvoidBottomInset: false,
           appBar: AppBar(
             backgroundColor: Colors.transparent,
             automaticallyImplyLeading: false,
@@ -244,8 +245,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 child: Padding(
                   padding: const EdgeInsets.only(left: 16, top: 10, bottom: 10),
                   child: TextFieldTapRegion(
-                    child: Container(
-                      height: 46,
+                    child: RepaintBoundary(
+                      child: Container(
+                        height: 46,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(30),
                         color: Colors.white,
@@ -306,6 +308,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               ),
                             ),
                         ],
+                      ),
                       ),
                     ),
                   ),

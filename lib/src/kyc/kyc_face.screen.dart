@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 import 'package:app/core/controller/user_controller.dart';
+import 'package:app/core/utils/dialog_utils.dart';
 import 'package:app/core/utils/snackbar_utils.dart';
 import 'package:app/core/widgets/app_icon_badge.dart';
 import 'package:app/src/auth/forgot/forgot_new_secret_screen.dart';
@@ -9,6 +10,7 @@ import 'package:app/src/auth/forgot/forgot_type.dart';
 import 'package:app/src/auth/login/login_phone_screen.dart';
 import 'package:app/src/kyc/kyc_result.dart';
 import 'package:app/src/kyc/kyc_ui.dart';
+import 'package:app/src/services/auth_service.dart';
 import 'package:app/src/services/forgot_service.dart';
 import 'package:app/src/services/kyc.service.dart';
 import 'package:camera/camera.dart';
@@ -20,15 +22,17 @@ import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 
 class KycFaceScreen extends StatefulWidget {
-  final File frontIdImage;
-  final File backIdImage;
+  final File? frontIdImage;
+  final File? backIdImage;
   final ForgotKycArgs? forgot;
+  final TotpRecoverFaceArgs? totpRecover;
   final bool isUpdate;
   const KycFaceScreen({
     super.key,
-    required this.frontIdImage,
-    required this.backIdImage,
+    this.frontIdImage,
+    this.backIdImage,
     this.forgot,
+    this.totpRecover,
     this.isUpdate = false,
   });
 
@@ -42,6 +46,9 @@ class _KycFaceScreenState extends State<KycFaceScreen> {
       : Get.put(UserController());
   final KYCService _kycService = KYCService();
   final ForgotService _forgotService = ForgotService();
+  final AuthService _authService = AuthService();
+
+  bool get _isFaceOnly => widget.forgot != null || widget.totpRecover != null;
   CameraController? _controller;
   Future<void>? _initFuture;
   File? _capturedImage;
@@ -335,6 +342,7 @@ class _KycFaceScreenState extends State<KycFaceScreen> {
             children: [
               KycCameraTopBar(
                 currentStep: 3,
+                singleStep: _isFaceOnly,
                 title: isPreview
                     ? 'Kiểm tra khuôn mặt'
                     : 'Xác thực khuôn mặt',
@@ -365,8 +373,6 @@ class _KycFaceScreenState extends State<KycFaceScreen> {
       setState(() => _isVerifying = true);
       final result = await _forgotService.verifyKyc(
         kycToken: forgot.kycToken,
-        frontIdImage: widget.frontIdImage,
-        backIdImage: widget.backIdImage,
         faceImage: _capturedImage!,
       );
       if (!mounted) return;
@@ -421,13 +427,79 @@ class _KycFaceScreenState extends State<KycFaceScreen> {
     }
   }
 
+  // Luồng khôi phục (tắt) Google Authenticator bằng khuôn mặt
+  Future<void> _verifyTotpRecoverFace() async {
+    final recover = widget.totpRecover!;
+    try {
+      setState(() => _isVerifying = true);
+      final result = await _authService.verifyTotpRecoverFace(
+        faceToken: recover.faceToken,
+        faceImage: _capturedImage!,
+      );
+      if (!mounted) return;
+
+      if (result['is_success'] == true) {
+        setState(() => _isVerifying = false);
+        await DialogUtils.showNotification(
+          context,
+          title: 'Đã tắt Google Authenticator',
+          message:
+              'Google Authenticator đã được gỡ khỏi tài khoản. Vui lòng đăng nhập lại bằng mã OTP gửi qua email.',
+          closeText: 'Đăng nhập lại',
+        );
+        if (!mounted) return;
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (_) => LoginPhoneScreen(initialPhoneNumber: recover.phone),
+          ),
+          (r) => false,
+        );
+        return;
+      }
+
+      if (result['status_code'] == 401) {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (_) => LoginPhoneScreen(
+              initialPhoneNumber: recover.phone,
+              isForceLogout: true,
+              msg: result['message'] ?? 'Phiên xác thực đã hết hạn',
+            ),
+          ),
+          (r) => false,
+        );
+        return;
+      }
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => KycResultScreen(
+            isSuccess: false,
+            msg: result['message'] ?? 'Xác thực khuôn mặt thất bại',
+            totpRecover: recover,
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      SnackbarUtils.failure(context, '$e');
+    } finally {
+      if (mounted) {
+        setState(() => _isVerifying = false);
+      }
+    }
+  }
+
   // Luồng cập nhật thông tin KYC từ trang profile
   Future<void> _updateKYC() async {
     try {
       setState(() => _isVerifying = true);
       final result = await _kycService.updateKYC(
-        widget.frontIdImage,
-        widget.backIdImage,
+        widget.frontIdImage!,
+        widget.backIdImage!,
         _capturedImage!,
       );
       if (!mounted) return;
@@ -461,12 +533,13 @@ class _KycFaceScreenState extends State<KycFaceScreen> {
 
   Future<void> _verifyKYC() async {
     if (widget.forgot != null) return _verifyForgotKyc();
+    if (widget.totpRecover != null) return _verifyTotpRecoverFace();
     if (widget.isUpdate) return _updateKYC();
     try {
       setState(() => _isVerifying = true);
       final result = await _kycService.verifyKYC(
-        widget.frontIdImage,
-        widget.backIdImage,
+        widget.frontIdImage!,
+        widget.backIdImage!,
         _capturedImage!,
       );
       if (!mounted) return;
@@ -536,7 +609,9 @@ class _KycFaceScreenState extends State<KycFaceScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Hệ thống đang đối chiếu giấy tờ và khuôn mặt.\nVui lòng giữ kết nối và không thoát ứng dụng.',
+                _isFaceOnly
+                    ? 'Hệ thống đang đối chiếu khuôn mặt.\nVui lòng giữ kết nối và không thoát ứng dụng.'
+                    : 'Hệ thống đang đối chiếu giấy tờ và khuôn mặt.\nVui lòng giữ kết nối và không thoát ứng dụng.',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.roboto(
                   color: kKycMuted,

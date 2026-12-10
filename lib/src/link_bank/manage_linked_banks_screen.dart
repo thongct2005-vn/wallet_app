@@ -145,8 +145,26 @@ class _ManageLinkedBanksScreenState extends State<ManageLinkedBanksScreen> {
 
   Future<void> _onTapHideBalance(Map<String, dynamic> account) async {
     final String linkedAccountId = account['id']?.toString() ?? '';
+    final String bankName =
+        account['bank_name']?.toString() ?? 'ngân hàng này';
     if (linkedAccountId.isEmpty ||
         _hidingBalanceIds.contains(linkedAccountId)) {
+      return;
+    }
+
+    bool confirmed = false;
+    await DialogUtils.showConfirmation(
+      context,
+      title: 'Ẩn số dư ngân hàng',
+      message: 'Bạn có chắc chắn muốn ẩn số dư $bankName không?',
+      cancelText: 'Đóng',
+      confirmText: 'Xác nhận',
+      onConfirm: () {
+        confirmed = true;
+      },
+    );
+
+    if (!confirmed || !mounted || _hidingBalanceIds.contains(linkedAccountId)) {
       return;
     }
 
@@ -531,8 +549,8 @@ class _ManageLinkedBanksScreenState extends State<ManageLinkedBanksScreen> {
                   child: OutlinedButton.icon(
                     onPressed: () => _onTapUnlinkBank(acc),
                     icon: const Icon(
-                      Iconsax.trash,
-                      size: 16,
+                      Icons.link_off_rounded,
+                      size: 17,
                       color: Color(0xFFD32F2F),
                     ),
                     label: Text(

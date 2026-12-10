@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:uuid/uuid.dart';
 
 class TransactionLimitsScreen extends StatefulWidget {
@@ -93,14 +94,14 @@ class _TransactionLimitsScreenState extends State<TransactionLimitsScreen> {
         return {
           'title': 'Chuyển tiền & Thanh toán',
           'subtitle': 'Áp dụng cho chuyển tiền ví LumaPay và quét mã QR',
-          'icon': Iconsax.send_2,
+          'icon': IconsaxPlusBold.send_2,
           'color': kAuthPinkDark,
         };
       case 'WITHDRAW':
         return {
           'title': 'Rút tiền về ngân hàng',
           'subtitle': 'Áp dụng khi rút tiền từ ví về ngân hàng liên kết',
-          'icon': Iconsax.import_1,
+          'icon': IconsaxPlusBold.wallet_minus,
           'color': const Color(0xFF1565C0),
         };
       case 'TOPUP':
@@ -108,7 +109,7 @@ class _TransactionLimitsScreenState extends State<TransactionLimitsScreen> {
         return {
           'title': 'Nạp tiền vào ví',
           'subtitle': 'Áp dụng khi nạp tiền từ ngân hàng liên kết vào ví',
-          'icon': Iconsax.export_3,
+          'icon': IconsaxPlusBold.wallet_add_1,
           'color': const Color(0xFF2E7D32),
         };
     }
@@ -118,10 +119,8 @@ class _TransactionLimitsScreenState extends State<TransactionLimitsScreen> {
     final hasPin = await _ensureHasPin();
     if (!hasPin || !mounted) return;
 
-    final draft = await showModalBottomSheet<Map<String, num?>>(
+    final draft = await showSmoothPinBottomSheet<Map<String, num?>>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (_) => _EditLimitBottomSheet(
         item: item,
         meta: _metaForType(item['transaction_type']?.toString() ?? ''),
@@ -225,10 +224,8 @@ class _TransactionLimitsScreenState extends State<TransactionLimitsScreen> {
     final hasPin = await _ensureHasPin();
     if (!hasPin || !mounted) return;
 
-    final newCapacity = await showModalBottomSheet<num>(
+    final newCapacity = await showSmoothPinBottomSheet<num>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (_) => _EditCapacityBottomSheet(cap: cap),
     );
 
@@ -481,7 +478,7 @@ class _TransactionLimitsScreenState extends State<TransactionLimitsScreen> {
                   borderRadius: BorderRadius.circular(13),
                 ),
                 child: const Icon(
-                  Iconsax.wallet_2,
+                  IconsaxPlusBold.wallet_3,
                   color: Colors.white,
                   size: 22,
                 ),
@@ -1139,15 +1136,18 @@ class _EditLimitBottomSheetState extends State<_EditLimitBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.82;
     return SmoothKeyboardSheet(
-      child: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SingleChildScrollView(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1258,6 +1258,7 @@ class _EditLimitBottomSheetState extends State<_EditLimitBottomSheet> {
             ),
           ),
         ),
+        ),
       ),
     );
   }
@@ -1282,6 +1283,9 @@ class _EditLimitBottomSheetState extends State<_EditLimitBottomSheet> {
                 signed: false,
                 decimal: false,
               ),
+              enableSuggestions: false,
+              autocorrect: false,
+              enableIMEPersonalizedLearning: false,
               inputFormatters: [CurrencyFormatter()],
               onChanged: (_) {
                 if (_errorMsg.isNotEmpty) {
@@ -1420,15 +1424,18 @@ class _EditCapacityBottomSheetState extends State<_EditCapacityBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.82;
     return SmoothKeyboardSheet(
-      child: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SingleChildScrollView(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1490,6 +1497,9 @@ class _EditCapacityBottomSheetState extends State<_EditCapacityBottomSheet> {
                             signed: false,
                             decimal: false,
                           ),
+                          enableSuggestions: false,
+                          autocorrect: false,
+                          enableIMEPersonalizedLearning: false,
                           inputFormatters: [CurrencyFormatter()],
                           onChanged: (_) {
                             if (_errorMsg.isNotEmpty) {
@@ -1573,6 +1583,7 @@ class _EditCapacityBottomSheetState extends State<_EditCapacityBottomSheet> {
               ],
             ),
           ),
+        ),
         ),
       ),
     );

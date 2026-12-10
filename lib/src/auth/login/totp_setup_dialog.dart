@@ -17,7 +17,6 @@ Future<Map<String, String>?> showTotpSetupDialog(
   required String phone,
   required String password,
   Map<String, String>? cached,
-  bool recover = false,
 }) {
   return showDialog<Map<String, String>?>(
     context: context,
@@ -26,7 +25,6 @@ Future<Map<String, String>?> showTotpSetupDialog(
       phone: phone,
       password: password,
       cached: cached,
-      recover: recover,
     ),
   );
 }
@@ -35,14 +33,11 @@ class _TotpSetupDialog extends StatefulWidget {
   final String phone;
   final String password;
   final Map<String, String>? cached;
-  // true: lấy lại mã QR đã liên kết (tài khoản đã bật Google Authenticator)
-  final bool recover;
 
   const _TotpSetupDialog({
     required this.phone,
     required this.password,
     this.cached,
-    this.recover = false,
   });
 
   @override
@@ -68,15 +63,10 @@ class _TotpSetupDialogState extends State<_TotpSetupDialog> {
       _isLoading = true;
       _error = '';
     });
-    final result = widget.recover
-        ? await _authService.recoverTotp(
-            phone: widget.phone,
-            password: widget.password,
-          )
-        : await _authService.setupTotp(
-            phone: widget.phone,
-            password: widget.password,
-          );
+    final result = await _authService.setupTotp(
+      phone: widget.phone,
+      password: widget.password,
+    );
     if (!mounted) return;
     if (result['is_success'] == true) {
       setState(() {
@@ -183,9 +173,7 @@ class _TotpSetupDialogState extends State<_TotpSetupDialog> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      widget.recover
-                          ? 'Lấy lại mã Google Authenticator'
-                          : 'Liên kết Google Authenticator',
+                      'Liên kết Google Authenticator',
                       style: GoogleFonts.beVietnamPro(
                         fontSize: 16.5,
                         fontWeight: FontWeight.w700,
@@ -203,9 +191,7 @@ class _TotpSetupDialogState extends State<_TotpSetupDialog> {
               _step('2', 'Quét mã bên dưới (hoặc chọn "Nhập khoá thiết lập").'),
               _step(
                 '3',
-                widget.recover
-                    ? 'Đóng cửa sổ này, bấm "Xác nhận" rồi nhập mã 6 số trong ứng dụng để đăng nhập.'
-                    : 'Đăng nhập như bình thường. Sau khi vào được tài khoản, nhập mã 6 số trong ứng dụng để hoàn tất.',
+                'Đăng nhập như bình thường. Sau khi vào được tài khoản, nhập mã 6 số trong ứng dụng để hoàn tất.',
               ),
               const SizedBox(height: 12),
               if (_isLoading)

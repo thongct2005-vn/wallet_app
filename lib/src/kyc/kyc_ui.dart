@@ -230,6 +230,7 @@ class KycCameraTopBar extends StatelessWidget {
   final String title;
   final VoidCallback onBack;
   final Widget? trailing;
+  final bool singleStep;
 
   const KycCameraTopBar({
     super.key,
@@ -237,9 +238,11 @@ class KycCameraTopBar extends StatelessWidget {
     required this.title,
     required this.onBack,
     this.trailing,
+    this.singleStep = false,
   });
 
   String get _stepSubtitle {
+    if (singleStep) return 'Xác thực khuôn mặt';
     switch (currentStep) {
       case 1:
         return 'Bước 1/3 • Mặt trước giấy tờ';
@@ -297,39 +300,41 @@ class KycCameraTopBar extends StatelessWidget {
                   trailing ?? const SizedBox(width: 40, height: 40),
                 ],
               ),
-              const SizedBox(height: 12),
-              Row(
-                children: List.generate(3, (index) {
-                  final step = index + 1;
-                  final isCompletedOrCurrent = step <= currentStep;
-                  final isCurrent = step == currentStep;
-                  return Expanded(
-                    child: Container(
-                      height: 4.5,
-                      margin: EdgeInsets.only(right: index < 2 ? 6 : 0),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(99),
-                        gradient: isCompletedOrCurrent
-                            ? const LinearGradient(
-                                colors: [kKycPinkLight, kKycPink],
-                              )
-                            : null,
-                        color: isCompletedOrCurrent
-                            ? null
-                            : Colors.white.withValues(alpha: 0.16),
-                        boxShadow: isCurrent
-                            ? [
-                                BoxShadow(
-                                  color: kKycPink.withValues(alpha: 0.45),
-                                  blurRadius: 8,
-                                ),
-                              ]
-                            : null,
+              if (!singleStep) ...[
+                const SizedBox(height: 12),
+                Row(
+                  children: List.generate(3, (index) {
+                    final step = index + 1;
+                    final isCompletedOrCurrent = step <= currentStep;
+                    final isCurrent = step == currentStep;
+                    return Expanded(
+                      child: Container(
+                        height: 4.5,
+                        margin: EdgeInsets.only(right: index < 2 ? 6 : 0),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(99),
+                          gradient: isCompletedOrCurrent
+                              ? const LinearGradient(
+                                  colors: [kKycPinkLight, kKycPink],
+                                )
+                              : null,
+                          color: isCompletedOrCurrent
+                              ? null
+                              : Colors.white.withValues(alpha: 0.16),
+                          boxShadow: isCurrent
+                              ? [
+                                  BoxShadow(
+                                    color: kKycPink.withValues(alpha: 0.45),
+                                    blurRadius: 8,
+                                  ),
+                                ]
+                              : null,
+                        ),
                       ),
-                    ),
-                  );
-                }),
-              ),
+                    );
+                  }),
+                ),
+              ],
             ],
           ),
         ),

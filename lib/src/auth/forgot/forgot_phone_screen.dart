@@ -165,7 +165,7 @@ class _ForgotPhoneScreenState extends State<ForgotPhoneScreen> {
               badgeText: 'Khôi phục tài khoản',
               title: 'Đặt lại ${widget.type.label}',
               subtitle:
-                  'Xác nhận số điện thoại tài khoản để nhận mã OTP qua email đã liên kết, sau đó xác minh nhanh bằng CCCD và khuôn mặt.',
+                  'Xác nhận số điện thoại tài khoản để nhận mã OTP qua email đã liên kết, sau đó xác thực khuôn mặt nếu tài khoản đã định danh.',
             ),
             const SizedBox(height: 24),
             RepaintBoundary(
@@ -206,7 +206,7 @@ class _ForgotPhoneScreenState extends State<ForgotPhoneScreen> {
                       icon: IconsaxPlusBold.shield_tick,
                       iconColor: kAuthPink,
                       text:
-                          'Quy trình khôi phục yêu cầu xác thực sinh trắc học eKYC nhằm bảo vệ an toàn số dư của bạn.',
+                          'Tài khoản đã định danh sẽ cần xác thực khuôn mặt để bảo vệ an toàn số dư của bạn.',
                     ),
                   ],
                 ),

@@ -38,6 +38,7 @@ class _ContactListScreenState extends State<ContactListScreen> {
   VoidCallback? _cancelDeferredLoad;
 
   // Tìm người dùng ngoài danh bạ khi nhập đủ 10 số điện thoại hợp lệ
+  String _lastQueryText = '';
   bool _isFinding = false;
   int _findSeq = 0;
   String _findPhone = '';
@@ -70,10 +71,11 @@ class _ContactListScreenState extends State<ContactListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-      child: Scaffold(
+    return FreezeKeyboardMediaQuery(
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+        child: Scaffold(
         backgroundColor: kTfBg,
         extendBodyBehindAppBar: true,
         resizeToAvoidBottomInset: false,
@@ -94,52 +96,54 @@ class _ContactListScreenState extends State<ContactListScreen> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
               child: TextFieldTapRegion(
-                child: Container(
-                  height: 50,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: kTfPink.withValues(alpha: 0.12),
-                        blurRadius: 14,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      const SizedBox(width: 14),
-                      const Icon(
-                        Iconsax.search_normal_1,
-                        size: 20,
-                        color: kTfPink,
-                      ),
-                      Expanded(
-                        child: TextField(
-                          controller: _phoneController,
-                          maxLength: 25,
-                          cursorColor: kTfPink,
-                          textInputAction: TextInputAction.search,
-                          onTapOutside: (_) =>
-                              FocusManager.instance.primaryFocus?.unfocus(),
-                          onSubmitted: (_) =>
-                              FocusManager.instance.primaryFocus?.unfocus(),
-                          style: _searchInputStyle,
-                          decoration: InputDecoration(
-                            hintText: 'Tìm tên, SĐT',
-                            hintStyle: _searchHintStyle,
-                            counterText: '',
-                            border: InputBorder.none,
-                            contentPadding: const EdgeInsets.only(
-                              left: 10,
-                              right: 15,
+                child: RepaintBoundary(
+                  child: Container(
+                    height: 50,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: kTfPink.withValues(alpha: 0.12),
+                          blurRadius: 14,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        const SizedBox(width: 14),
+                        const Icon(
+                          Iconsax.search_normal_1,
+                          size: 20,
+                          color: kTfPink,
+                        ),
+                        Expanded(
+                          child: TextField(
+                            controller: _phoneController,
+                            maxLength: 25,
+                            cursorColor: kTfPink,
+                            textInputAction: TextInputAction.search,
+                            onTapOutside: (_) =>
+                                FocusManager.instance.primaryFocus?.unfocus(),
+                            onSubmitted: (_) =>
+                                FocusManager.instance.primaryFocus?.unfocus(),
+                            style: _searchInputStyle,
+                            decoration: InputDecoration(
+                              hintText: 'Tìm tên, SĐT',
+                              hintStyle: _searchHintStyle,
+                              counterText: '',
+                              border: InputBorder.none,
+                              contentPadding: const EdgeInsets.only(
+                                left: 10,
+                                right: 15,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -147,6 +151,7 @@ class _ContactListScreenState extends State<ContactListScreen> {
           ),
         ),
         body: _buildBody(context),
+      ),
       ),
     );
   }
@@ -410,6 +415,9 @@ class _ContactListScreenState extends State<ContactListScreen> {
   }
 
   void _onQueryChanged() {
+    // Bỏ qua sự kiện thay đổi vị trí con trỏ khi vừa chạm vào ô tìm kiếm
+    if (_phoneController.text == _lastQueryText) return;
+    _lastQueryText = _phoneController.text;
     _filterUsers();
     final seq = ++_findSeq;
     final query = _query;

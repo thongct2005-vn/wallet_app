@@ -1,6 +1,7 @@
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_icon_badge.dart';
 import 'package:app/src/auth/auth_ui.dart';
+import 'package:app/src/auth/forgot/forgot_otp_screen.dart';
 import 'package:app/src/auth/forgot/forgot_phone_screen.dart';
 import 'package:app/src/auth/forgot/forgot_type.dart';
 import 'package:app/src/auth/login/totp_setup_dialog.dart';
@@ -163,7 +164,7 @@ class _LoginPasswordScreenState extends State<LoginPasswordScreen> {
     });
   }
 
-  Future<void> _openTotpSetup({bool recover = false}) async {
+  Future<void> _openTotpSetup() async {
     final password = _passwordController.text;
     if (!isValidPassword(password)) {
       _errorNotifier.value = 'Nhập mật khẩu 6 số trước khi lấy mã QR';
@@ -174,12 +175,50 @@ class _LoginPasswordScreenState extends State<LoginPasswordScreen> {
       context,
       phone: widget.phoneNumber ?? '',
       password: password,
-      cached: recover ? null : _totpSetup,
-      recover: recover,
+      cached: _totpSetup,
     );
-    if (!recover && result != null && mounted) {
+    if (result != null && mounted) {
       setState(() => _totpSetup = result);
     }
+  }
+
+  Future<void> _requestTotpRecover() async {
+    if (_isLoadingNotifier.value) return;
+    final password = _passwordController.text;
+    if (!isValidPassword(password)) {
+      _errorNotifier.value =
+          'Nhập mật khẩu 6 số trước khi khôi phục Google Authenticator';
+      return;
+    }
+    FocusManager.instance.primaryFocus?.unfocus();
+    _errorNotifier.value = '';
+    _isLoadingNotifier.value = true;
+
+    final result = await _authService.requestTotpRecover(
+      phone: widget.phoneNumber ?? '',
+      password: password,
+    );
+    if (!mounted) return;
+    _isLoadingNotifier.value = false;
+
+    if (result['is_success'] != true) {
+      _errorNotifier.value =
+          result['message']?.toString() ?? 'Không thể gửi mã OTP khôi phục';
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        settings: const RouteSettings(name: kForgotOtpRoute),
+        builder: (_) => ForgotOtpScreen(
+          isTotpRecover: true,
+          phone: widget.phoneNumber ?? '',
+          otpToken: result['otp_token'],
+          maskedEmail: result['masked_email'] ?? '',
+        ),
+      ),
+    );
   }
 
   // Khung bấm để mở dialog QR (dùng cho cả liên kết mới và lấy lại mã)
@@ -428,10 +467,11 @@ class _LoginPasswordScreenState extends State<LoginPasswordScreen> {
                   ),
                 if (widget.isTotpEnabled)
                   _buildQrBox(
-                    text: 'Hiển thị mã QR liên kết Google Authenticator',
+                    text:
+                        'Mất mã Google Authenticator? Xác minh để tắt 2FA và nhận OTP qua email',
                     trailingIcon: Icons.chevron_right_rounded,
                     trailingColor: kAuthPinkDark,
-                    onTap: () => _openTotpSetup(recover: true),
+                    onTap: _requestTotpRecover,
                   ),
               ],
             ),

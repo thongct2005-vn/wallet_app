@@ -629,6 +629,7 @@ class AuthTextField extends StatefulWidget {
   final TextInputAction textInputAction;
   final List<TextInputFormatter>? inputFormatters;
   final int? maxLength;
+  final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
 
   const AuthTextField({
@@ -644,6 +645,7 @@ class AuthTextField extends StatefulWidget {
     this.textInputAction = TextInputAction.done,
     this.inputFormatters,
     this.maxLength,
+    this.onChanged,
     this.onSubmitted,
   });
 
@@ -729,6 +731,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
                   textInputAction: widget.textInputAction,
                   inputFormatters: widget.inputFormatters,
                   maxLength: widget.maxLength,
+                  onChanged: widget.onChanged,
                   onSubmitted: widget.onSubmitted,
                   enableSuggestions: false,
                   autocorrect: false,

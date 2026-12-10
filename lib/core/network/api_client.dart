@@ -79,8 +79,18 @@ class ApiClient {
           options.headers['X-Device-Id'] = deviceId;
           if (options.extra['skipAuth'] != true) {
             final accessToken = await _storage.read(key: 'access_token');
-            if (accessToken != null) {
+            if (accessToken != null && accessToken.isNotEmpty) {
               options.headers['Authorization'] = 'Bearer $accessToken';
+            } else {
+              final refreshToken = await _storage.read(key: 'refresh_token');
+              if (refreshToken == null || refreshToken.isEmpty) {
+                return handler.reject(
+                  DioException.requestCancelled(
+                    requestOptions: options,
+                    reason: 'Phiên đăng nhập đã được đăng xuất',
+                  ),
+                );
+              }
             }
           }
           return handler.next(options);

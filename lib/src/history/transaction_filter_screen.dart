@@ -389,12 +389,14 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen> {
               : _dateFmt.format(_endDate!))
         : 'Hôm nay';
 
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-      child: Scaffold(
-        backgroundColor: kTfBg,
-        extendBodyBehindAppBar: true,
+    return FreezeKeyboardMediaQuery(
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+        child: Scaffold(
+          backgroundColor: kTfBg,
+          extendBodyBehindAppBar: true,
+          resizeToAvoidBottomInset: false,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -429,63 +431,70 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen> {
         ),
         body: Stack(
           children: [
-            const TransferHeaderGradient(),
+            const RepaintBoundary(child: TransferHeaderGradient()),
             SafeArea(
-              child: Column(
-                children: [
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const HistoryFilterSectionTitle('Thời gian'),
-                          const SizedBox(height: 8),
-                          HistoryFilterTimeCard(
-                            fromDateText: fromDateText,
-                            toDateText: toDateText,
-                            hasCustomDate: hasCustomDate,
-                            onPickDateRange: _pickDateRange,
-                            infoText:
-                                'Hỗ trợ tra cứu giao dịch trong 12 tháng gần nhất',
-                          ),
-                          const SizedBox(height: 18),
-                          const HistoryFilterSectionTitle('Số tiền'),
-                          const SizedBox(height: 8),
-                          HistoryFilterAmountCard(
-                            minCtrl: _minCtrl,
-                            maxCtrl: _maxCtrl,
-                            isMinActive: _minAmount != null,
-                            isMaxActive: _maxAmount != null,
-                            amountError: _amountError,
-                            onAmountChanged: _onAmountChanged,
-                          ),
-                          const SizedBox(height: 18),
-                          const HistoryFilterSectionTitle('Tài khoản/thẻ'),
-                          const SizedBox(height: 8),
-                          _buildAccountSection(),
-                          const SizedBox(height: 18),
-                          const HistoryFilterSectionTitle('Dịch vụ'),
-                          const SizedBox(height: 8),
-                          _buildServicesGrid(),
-                          const SizedBox(height: 18),
-                          const HistoryFilterSectionTitle('Trạng thái'),
-                          const SizedBox(height: 8),
-                          _buildStatusSection(),
-                        ],
+              bottom: false,
+              child: SizedBox.expand(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const HistoryFilterSectionTitle('Thời gian'),
+                      const SizedBox(height: 8),
+                      HistoryFilterTimeCard(
+                        fromDateText: fromDateText,
+                        toDateText: toDateText,
+                        hasCustomDate: hasCustomDate,
+                        onPickDateRange: _pickDateRange,
+                        infoText:
+                            'Hỗ trợ tra cứu giao dịch trong 12 tháng gần nhất',
                       ),
-                    ),
+                      const SizedBox(height: 18),
+                      const HistoryFilterSectionTitle('Số tiền'),
+                      const SizedBox(height: 8),
+                      HistoryFilterAmountCard(
+                        minCtrl: _minCtrl,
+                        maxCtrl: _maxCtrl,
+                        isMinActive: _minAmount != null,
+                        isMaxActive: _maxAmount != null,
+                        amountError: _amountError,
+                        onAmountChanged: _onAmountChanged,
+                      ),
+                      const SizedBox(height: 18),
+                      const HistoryFilterSectionTitle('Tài khoản/thẻ'),
+                      const SizedBox(height: 8),
+                      _buildAccountSection(),
+                      const SizedBox(height: 18),
+                      const HistoryFilterSectionTitle('Dịch vụ'),
+                      const SizedBox(height: 8),
+                      _buildServicesGrid(),
+                      const SizedBox(height: 18),
+                      const HistoryFilterSectionTitle('Trạng thái'),
+                      const SizedBox(height: 8),
+                      _buildStatusSection(),
+                    ],
                   ),
-                  HistoryFilterBottomBar(
+                ),
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: KeyboardTranslate(
+                child: RepaintBoundary(
+                  child: HistoryFilterBottomBar(
                     hasAnyFilter: _hasAnyFilter,
                     onClearAll: _clearAll,
                     onApply: _apply,
                   ),
-                ],
+                ),
               ),
             ),
           ],
         ),
+      ),
       ),
     );
   }

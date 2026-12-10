@@ -241,6 +241,11 @@ class HistoryFilterAmountCard extends StatelessWidget {
 }
 
 class _AmountInputBox extends StatelessWidget {
+  static final List<TextInputFormatter> _amountFormatters = [
+    LengthLimitingTextInputFormatter(15),
+    CurrencyFormatter(),
+  ];
+
   final String label;
   final String hint;
   final TextEditingController controller;
@@ -259,81 +264,86 @@ class _AmountInputBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
-      decoration: BoxDecoration(
-        color: isActive ? const Color(0xFFFFF1F6) : const Color(0xFFFAF8FA),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: hasError
-              ? const Color(0xFFE53935)
-              : (isActive ? kTfPink : const Color(0xFFEAE2E7)),
-          width: isActive || hasError ? 1.4 : 1,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: GoogleFonts.roboto(
-              fontSize: 11.5,
-              color: isActive ? kTfPinkDark : kTfMuted,
-              fontWeight: FontWeight.w500,
-            ),
+    return RepaintBoundary(
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
+        decoration: BoxDecoration(
+          color: isActive ? const Color(0xFFFFF1F6) : const Color(0xFFFAF8FA),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: hasError
+                ? const Color(0xFFE53935)
+                : (isActive ? kTfPink : const Color(0xFFEAE2E7)),
+            width: isActive || hasError ? 1.4 : 1,
           ),
-          const SizedBox(height: 2),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: controller,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    LengthLimitingTextInputFormatter(15),
-                    CurrencyFormatter(),
-                  ],
-                  onChanged: (_) => onAmountChanged(),
-                  cursorColor: kTfPink,
-                  style: GoogleFonts.roboto(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w600,
-                    color: kTfText,
-                  ),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    contentPadding: EdgeInsets.zero,
-                    border: InputBorder.none,
-                    hintText: hint,
-                    hintStyle: GoogleFonts.roboto(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: kTfMuted,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: GoogleFonts.roboto(
+                fontSize: 11.5,
+                color: isActive ? kTfPinkDark : kTfMuted,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: controller,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      signed: false,
+                      decimal: false,
                     ),
-                    suffixText: controller.text.isNotEmpty ? 'đ' : null,
-                    suffixStyle: GoogleFonts.roboto(
-                      fontSize: 14,
+                    enableSuggestions: false,
+                    autocorrect: false,
+                    enableIMEPersonalizedLearning: false,
+                    inputFormatters: _amountFormatters,
+                    onChanged: (_) => onAmountChanged(),
+                    cursorColor: kTfPink,
+                    style: GoogleFonts.roboto(
+                      fontSize: 14.5,
                       fontWeight: FontWeight.w600,
                       color: kTfText,
                     ),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      contentPadding: EdgeInsets.zero,
+                      border: InputBorder.none,
+                      hintText: hint,
+                      hintStyle: GoogleFonts.roboto(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: kTfMuted,
+                      ),
+                      suffixText: controller.text.isNotEmpty ? 'đ' : null,
+                      suffixStyle: GoogleFonts.roboto(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: kTfText,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              if (controller.text.isNotEmpty)
-                GestureDetector(
-                  onTap: () {
-                    controller.clear();
-                    onAmountChanged();
-                  },
-                  child: const Icon(
-                    Icons.close_rounded,
-                    size: 16,
-                    color: kTfMuted,
+                if (controller.text.isNotEmpty)
+                  GestureDetector(
+                    onTap: () {
+                      controller.clear();
+                      onAmountChanged();
+                    },
+                    child: const Icon(
+                      Icons.close_rounded,
+                      size: 16,
+                      color: kTfMuted,
+                    ),
                   ),
-                ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -497,7 +507,6 @@ class HistoryFilterBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
       decoration: BoxDecoration(
         color: Colors.white,
         border: const Border(top: BorderSide(color: Color(0xFFEDE2E8))),
@@ -509,7 +518,11 @@ class HistoryFilterBottomBar extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+          child: Row(
         children: [
           if (hasAnyFilter) ...[
             Expanded(
@@ -577,6 +590,8 @@ class HistoryFilterBottomBar extends StatelessWidget {
             ),
           ),
         ],
+      ),
+        ),
       ),
     );
   }

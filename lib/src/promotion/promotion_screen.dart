@@ -330,7 +330,8 @@ class _PromotionScreenState extends State<PromotionScreen> {
   }
 
   Widget _buildSearchBar() {
-    return TextFieldTapRegion(
+    return RepaintBoundary(
+      child: TextFieldTapRegion(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => requestKeyboardFocus(_searchFocusNode),
@@ -406,6 +407,7 @@ class _PromotionScreenState extends State<PromotionScreen> {
             },
           ),
         ),
+      ),
       ),
     );
   }

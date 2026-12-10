@@ -3,9 +3,11 @@ import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/dialog_utils.dart';
 import 'package:app/core/utils/snackbar_utils.dart';
 import 'package:app/src/auth/auth_ui.dart';
+import 'package:app/src/auth/forgot/forgot_new_secret_screen.dart';
 import 'package:app/src/auth/forgot/forgot_type.dart';
 import 'package:app/src/auth/login/login_phone_screen.dart';
-import 'package:app/src/kyc/kyc_guide_screen.dart';
+import 'package:app/src/kyc/kyc_face.screen.dart';
+import 'package:app/src/services/auth_service.dart';
 import 'package:app/src/services/forgot_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -18,13 +20,15 @@ class ForgotOtpScreen extends StatefulWidget {
   final String phone;
   final String otpToken;
   final String maskedEmail;
+  final bool isTotpRecover;
 
   const ForgotOtpScreen({
     super.key,
-    required this.type,
+    this.type = ForgotType.password,
     required this.phone,
     required this.otpToken,
     required this.maskedEmail,
+    this.isTotpRecover = false,
   });
 
   @override
@@ -37,6 +41,7 @@ class _ForgotOtpScreenState extends State<ForgotOtpScreen>
   final FocusNode _otpFocusNode = FocusNode();
   final ScrollController _scrollController = ScrollController();
   final ForgotService _forgotService = ForgotService();
+  final AuthService _authService = AuthService();
 
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
   final ValueNotifier<bool> _isResendingNotifier = ValueNotifier<bool>(false);
@@ -105,7 +110,9 @@ class _ForgotOtpScreenState extends State<ForgotOtpScreen>
     _isResendingNotifier.value = true;
     _msgNotifier.value = '';
 
-    final result = await _forgotService.resendOtp(widget.otpToken);
+    final result = widget.isTotpRecover
+        ? await _authService.resendTotpRecoverOtp(widget.otpToken)
+        : await _forgotService.resendOtp(widget.otpToken);
     if (!mounted) return;
     _isResendingNotifier.value = false;
 
@@ -132,10 +139,15 @@ class _ForgotOtpScreenState extends State<ForgotOtpScreen>
     _isLoadingNotifier.value = true;
     _msgNotifier.value = '';
 
-    final result = await _forgotService.verifyOtp(
-      otpToken: widget.otpToken,
-      otp: code,
-    );
+    final result = widget.isTotpRecover
+        ? await _authService.verifyTotpRecoverOtp(
+            otpToken: widget.otpToken,
+            otp: code,
+          )
+        : await _forgotService.verifyOtp(
+            otpToken: widget.otpToken,
+            otp: code,
+          );
     if (!mounted) return;
     _isLoadingNotifier.value = false;
 
@@ -151,21 +163,93 @@ class _ForgotOtpScreenState extends State<ForgotOtpScreen>
       return;
     }
 
+    if (widget.isTotpRecover) {
+      if (result['disabled'] == true) {
+        await DialogUtils.showNotification(
+          context,
+          title: 'Đã tắt Google Authenticator',
+          message:
+              'Google Authenticator đã được gỡ khỏi tài khoản. Vui lòng đăng nhập lại bằng mã OTP gửi qua email.',
+          closeText: 'Đăng nhập lại',
+        );
+        if (!mounted) return;
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (_) => LoginPhoneScreen(initialPhoneNumber: widget.phone),
+          ),
+          (r) => false,
+        );
+        return;
+      }
+
+      var confirmed = false;
+      await DialogUtils.showConfirmation(
+        context,
+        title: 'Xác thực khuôn mặt',
+        message:
+            'Vui lòng xác thực khuôn mặt khớp với hồ sơ đã định danh để tắt Google Authenticator.',
+        cancelText: 'Hủy',
+        confirmText: 'Tiếp tục',
+        onConfirm: () => confirmed = true,
+      );
+      if (!mounted) return;
+      if (!confirmed) {
+        if (Navigator.canPop(context)) Navigator.pop(context);
+        return;
+      }
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => KycFaceScreen(
+            totpRecover: TotpRecoverFaceArgs(
+              faceToken: result['face_token'],
+              phone: widget.phone,
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+
     final hasKyc = result['has_kyc'] == true;
-    await DialogUtils.showNotification(
+    final resetToken = result['reset_token']?.toString();
+    if (!hasKyc && resetToken != null && resetToken.isNotEmpty) {
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ForgotNewSecretScreen(
+            type: widget.type,
+            resetToken: resetToken,
+            phone: widget.phone,
+          ),
+        ),
+        (r) => r.isFirst,
+      );
+      return;
+    }
+
+    var confirmed = false;
+    await DialogUtils.showConfirmation(
       context,
-      title: 'Xác minh danh tính',
-      message: hasKyc
-          ? 'Vui lòng chụp CCCD và khuôn mặt. Thông tin phải trùng với giấy tờ bạn đã dùng để định danh tài khoản.'
-          : 'Tài khoản của bạn chưa được định danh. Vui lòng chụp CCCD và khuôn mặt để xác minh và hoàn tất định danh.',
-      closeText: 'Tiếp tục',
+      title: 'Xác thực khuôn mặt',
+      message:
+          'Vui lòng xác thực khuôn mặt khớp với hồ sơ đã định danh để tiếp tục đặt lại ${widget.type.label}.',
+      cancelText: 'Hủy',
+      confirmText: 'Tiếp tục',
+      onConfirm: () => confirmed = true,
     );
     if (!mounted) return;
+    if (!confirmed) {
+      if (Navigator.canPop(context)) Navigator.pop(context);
+      return;
+    }
 
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => KycGuideScreen(
+        builder: (_) => KycFaceScreen(
           forgot: ForgotKycArgs(
             type: widget.type,
             kycToken: result['kyc_token'],
@@ -201,7 +285,9 @@ class _ForgotOtpScreenState extends State<ForgotOtpScreen>
           AuthHeroBanner(
             icon: IconsaxPlusBold.password_check,
             badgeIcon: IconsaxPlusBold.shield_tick,
-            badgeText: 'Khôi phục ${widget.type.label}',
+            badgeText: widget.isTotpRecover
+                ? 'Khôi phục Google Authenticator'
+                : 'Khôi phục ${widget.type.label}',
             title: 'Nhập mã xác thực OTP',
             subtitle:
                 'Mã xác thực gồm 6 chữ số đã được gửi đến email ${widget.maskedEmail}',

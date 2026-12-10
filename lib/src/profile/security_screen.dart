@@ -36,9 +36,10 @@ class _SecurityScreenState extends State<SecurityScreen> {
 
   Future<void> _loadBiometricState() async {
     final enabled = await _biometricService.isEnabled();
-    final hasPin = await _userService.checkPinStatus();
-    _userController.hasPin.value = hasPin;
     if (!mounted) return;
+    final hasPin = await _userService.checkPinStatus();
+    if (!mounted) return;
+    _userController.hasPin.value = hasPin;
     setState(() {
       _biometricEnabled = enabled && hasPin;
       _isCheckingBiometric = false;
@@ -80,7 +81,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
       await _loadBiometricState();
       return;
     }
-    await Navigator.push<bool>(
+    final changed = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
         builder: (_) => const ChangeSecretVerifyOldScreen(
@@ -88,6 +89,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
         ),
       ),
     );
+    if (changed != true || !mounted) return;
     await _loadBiometricState();
   }
 

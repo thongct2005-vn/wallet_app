@@ -58,7 +58,6 @@ class _ChangeSecretVerifyOldScreenState
   @override
   void initState() {
     super.initState();
-    _oldController.addListener(_clearError);
     _oldFocusNode.addListener(_onFocusChanged);
   }
 
@@ -89,7 +88,6 @@ class _ChangeSecretVerifyOldScreenState
 
   @override
   void dispose() {
-    _oldController.removeListener(_clearError);
     _oldFocusNode.removeListener(_onFocusChanged);
     _oldController.dispose();
     _oldFocusNode.dispose();
@@ -104,8 +102,15 @@ class _ChangeSecretVerifyOldScreenState
   Future<bool> _logoutForForgotFlow() async {
     final result = await AuthService().logout();
     if (result['is_success'] != true) return false;
-    await const FlutterSecureStorage().deleteAll();
+    const storage = FlutterSecureStorage();
+    await Future.wait([
+      storage.delete(key: 'access_token'),
+      storage.delete(key: 'refresh_token'),
+    ]);
     SocketService().disconnect();
+    if (Get.isRegistered<UserController>()) {
+      Get.find<UserController>().clearData();
+    }
     return true;
   }
 
@@ -277,6 +282,7 @@ class _ChangeSecretVerifyOldScreenState
                             ),
                             inputFormatters: _digitsOnly,
                             maxLength: 6,
+                            onChanged: (_) => _clearError(),
                             onSubmitted: (_) => _onVerifyOld(),
                           );
                         },
@@ -362,8 +368,6 @@ class _ChangeSecretNewScreenState extends State<ChangeSecretNewScreen>
   @override
   void initState() {
     super.initState();
-    _newController.addListener(_clearError);
-    _confirmController.addListener(_clearError);
     _newFocusNode.addListener(_onFocusChanged);
     _confirmFocusNode.addListener(_onFocusChanged);
   }
@@ -405,8 +409,6 @@ class _ChangeSecretNewScreenState extends State<ChangeSecretNewScreen>
 
   @override
   void dispose() {
-    _newController.removeListener(_clearError);
-    _confirmController.removeListener(_clearError);
     _newFocusNode.removeListener(_onFocusChanged);
     _confirmFocusNode.removeListener(_onFocusChanged);
     _newController.dispose();
@@ -561,6 +563,7 @@ class _ChangeSecretNewScreenState extends State<ChangeSecretNewScreen>
                             textInputAction: TextInputAction.next,
                             inputFormatters: _digitsOnly,
                             maxLength: 6,
+                            onChanged: (_) => _clearError(),
                             onSubmitted: (_) =>
                                 requestKeyboardFocus(_confirmFocusNode),
                           );
@@ -589,6 +592,7 @@ class _ChangeSecretNewScreenState extends State<ChangeSecretNewScreen>
                             ),
                             inputFormatters: _digitsOnly,
                             maxLength: 6,
+                            onChanged: (_) => _clearError(),
                             onSubmitted: (_) => _onSubmit(),
                           );
                         },

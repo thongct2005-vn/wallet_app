@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/api_config.dart';
 import 'package:app/core/network/api_error_handler.dart';
@@ -182,24 +183,90 @@ class AuthService {
     }
   }
 
-  // Lấy lại mã QR đã liên kết (lỡ xoá mã trong Google Authenticator).
-  // Cần đúng mật khẩu; server trả về khoá cũ chứ không tạo khoá mới.
-  Future<Map<String, dynamic>> recoverTotp({
+  // Khôi phục khi mất Google Authenticator:
+  // Bước 1: kiểm tra SĐT + mật khẩu và gửi OTP về email.
+  Future<Map<String, dynamic>> requestTotpRecover({
     required String phone,
     required String password,
   }) async {
     try {
       final result = await api.post(
-        ApiConfig.totpRecover,
+        ApiConfig.totpRecoverRequest,
         data: {'phone': phone, 'password': password},
-        options: _public,
+        options: _publicMail,
       );
       final data = result.data['data'];
       return {
         'is_success': true,
         'message': result.data['message'],
-        'otpauth_uri': data['otpauth_uri'],
-        'secret': data['secret'],
+        'otp_token': data['otp_token'],
+        'masked_email': data['masked_email'],
+      };
+    } catch (e) {
+      return _errorWithStatus(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> resendTotpRecoverOtp(String otpToken) async {
+    try {
+      final result = await api.post(
+        ApiConfig.totpRecoverResendOtp,
+        data: {},
+        options: _withOtpToken(otpToken, timeout: _mailTimeout),
+      );
+      return {'is_success': true, 'message': result.data['message']};
+    } catch (e) {
+      return _errorWithStatus(e);
+    }
+  }
+
+  // Bước 2: xác thực OTP email (nếu chưa KYC thì tắt TOTP luôn; đã KYC thì trả về face_token).
+  Future<Map<String, dynamic>> verifyTotpRecoverOtp({
+    required String otpToken,
+    required String otp,
+  }) async {
+    try {
+      final result = await api.post(
+        ApiConfig.totpRecoverVerifyOtp,
+        data: {'otp': otp},
+        options: _withOtpToken(otpToken),
+      );
+      final data = result.data['data'];
+      return {
+        'is_success': true,
+        'message': result.data['message'],
+        'disabled': data['disabled'] == true,
+        'require_face': data['require_face'] == true,
+        'face_token': data['face_token'],
+      };
+    } catch (e) {
+      return _errorWithStatus(e);
+    }
+  }
+
+  // Bước 3 (nếu đã KYC): đối chiếu khuôn mặt rồi tắt Google Authenticator.
+  Future<Map<String, dynamic>> verifyTotpRecoverFace({
+    required String faceToken,
+    required File faceImage,
+  }) async {
+    try {
+      final formData = FormData.fromMap({
+        'face': await MultipartFile.fromFile(faceImage.path),
+      });
+      final result = await api.post(
+        ApiConfig.totpRecoverVerifyFace,
+        data: formData,
+        options: Options(
+          extra: {'skipAuth': true},
+          headers: {'x-recover-token': faceToken},
+          sendTimeout: const Duration(seconds: 90),
+          receiveTimeout: const Duration(seconds: 90),
+        ),
+      );
+      return {
+        'is_success': true,
+        'message': result.data['message'],
+        'disabled': result.data['data']?['disabled'] == true,
       };
     } catch (e) {
       return _errorWithStatus(e);

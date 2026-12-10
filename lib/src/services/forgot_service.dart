@@ -78,6 +78,7 @@ class ForgotService {
         'is_success': true,
         'message': result.data['message'],
         'kyc_token': data['kyc_token'],
+        'reset_token': data['reset_token'],
         'has_kyc': data['has_kyc'] == true,
       };
     } catch (e) {
@@ -87,14 +88,10 @@ class ForgotService {
 
   Future<Map<String, dynamic>> verifyKyc({
     required String kycToken,
-    required File frontIdImage,
-    required File backIdImage,
     required File faceImage,
   }) async {
     try {
       final formData = FormData.fromMap({
-        'front_id': await MultipartFile.fromFile(frontIdImage.path),
-        'back_id': await MultipartFile.fromFile(backIdImage.path),
         'face': await MultipartFile.fromFile(faceImage.path),
       });
       final result = await api.post(

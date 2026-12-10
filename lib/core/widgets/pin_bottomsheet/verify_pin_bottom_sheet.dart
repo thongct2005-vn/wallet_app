@@ -271,8 +271,15 @@ class _CheckPinBottomSheetState extends State<CheckPinBottomSheet>
   Future<bool> _logoutForResetPin() async {
     final result = await AuthService().logout();
     if (result['is_success'] != true) return false;
-    await const FlutterSecureStorage().deleteAll();
+    const storage = FlutterSecureStorage();
+    await Future.wait([
+      storage.delete(key: 'access_token'),
+      storage.delete(key: 'refresh_token'),
+    ]);
     SocketService().disconnect();
+    if (Get.isRegistered<UserController>()) {
+      Get.find<UserController>().clearData();
+    }
     return true;
   }
 

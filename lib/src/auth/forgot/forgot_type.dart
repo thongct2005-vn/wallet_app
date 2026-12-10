@@ -28,3 +28,14 @@ class ForgotKycArgs {
     required this.hasKyc,
   });
 }
+
+/// Thông tin dùng cho bước xác thực khuôn mặt khi khôi phục (tắt) Google Authenticator.
+class TotpRecoverFaceArgs {
+  final String faceToken;
+  final String phone;
+
+  const TotpRecoverFaceArgs({
+    required this.faceToken,
+    required this.phone,
+  });
+}

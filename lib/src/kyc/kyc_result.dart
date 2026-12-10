@@ -2,6 +2,7 @@ import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_icon_badge.dart';
 import 'package:app/src/auth/forgot/forgot_type.dart';
 import 'package:app/src/home/home_screen.dart';
+import 'package:app/src/kyc/kyc_face.screen.dart';
 import 'package:app/src/kyc/kyc_guide_screen.dart';
 import 'package:app/src/kyc/kyc_ui.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ class KycResultScreen extends StatelessWidget {
   final bool isSuccess;
   final String msg;
   final ForgotKycArgs? forgot;
+  final TotpRecoverFaceArgs? totpRecover;
   final bool isUpdate;
 
   const KycResultScreen({
@@ -19,15 +21,19 @@ class KycResultScreen extends StatelessWidget {
     required this.isSuccess,
     required this.msg,
     this.forgot,
+    this.totpRecover,
     this.isUpdate = false,
   });
 
   void _onPrimaryAction(BuildContext context) {
-    // Luồng quên mật khẩu/PIN: thử lại về màn nhập OTP rồi chụp lại từ đầu
-    if (forgot != null) {
+    // Luồng quên mật khẩu/PIN hoặc tắt Google Authenticator: chụp lại khuôn mặt ngay
+    if (forgot != null || totpRecover != null) {
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => KycGuideScreen(forgot: forgot)),
+        MaterialPageRoute(
+          builder: (_) =>
+              KycFaceScreen(forgot: forgot, totpRecover: totpRecover),
+        ),
         (r) => r.settings.name == kForgotOtpRoute || r.isFirst,
       );
       return;
@@ -219,8 +225,10 @@ class KycResultScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          _buildRetryBullet('Chụp giấy tờ bản gốc rõ nét, đủ 4 góc, không lóa đèn.'),
-          const SizedBox(height: 6),
+          if (forgot == null && totpRecover == null) ...[
+            _buildRetryBullet('Chụp giấy tờ bản gốc rõ nét, đủ 4 góc, không lóa đèn.'),
+            const SizedBox(height: 6),
+          ],
           _buildRetryBullet('Giữ khuôn mặt ngay ngắn trong khung oval và đủ sáng.'),
         ],
       ),
